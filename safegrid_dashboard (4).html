@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>SafeGrid Command Centre</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--n1:#F8FAFC;--n2:#FFFFFF;--n4:#EEF2F7;--n5:#CBD5E1;--teal:#0D9488;--teal2:#14B8A6;--amber:#F59E0B;--red:#EF4444;--green:#22C55E;--g1:#475569;--g2:#64748B;--g3:#334155}
+body{background:#E2E8F0;display:flex;align-items:center;justify-content:center;min-height:100vh;font-family:system-ui,sans-serif}
+.sg{background:var(--n2);width:1200px;min-height:700px;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 4px 32px rgba(0,0,0,0.12);position:relative}
+.tb{background:var(--n1);border-bottom:1px solid var(--n5);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;position:relative;z-index:10}
+.logo{color:#fff;font-weight:700;font-size:16px}.logo b{color:var(--teal2)}
+.live{background:var(--red);color:#fff;font-size:8px;font-weight:700;padding:2px 7px;border-radius:20px;letter-spacing:1px;animation:blink 1.4s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.5}}
+.tbtn{background:transparent;border:1px solid #CBD5E1;color:#475569;font-size:11px;padding:5px 12px;border-radius:6px;cursor:pointer;font-family:inherit;transition:all .2s}
+.tbtn:hover,.tbtn.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.tbtn.amb{border-color:var(--amber);color:var(--amber)}.tbtn.amb:hover,.tbtn.amb.on{background:var(--amber);color:#000;border-color:var(--amber)}
+.tb-r,.tb-l{display:flex;align-items:center;gap:8px}
+.tab-body{flex:1;display:flex;overflow:hidden;min-height:650px;position:relative}
+.tab-panel{display:none;flex:1;overflow:hidden}.tab-panel.on{display:flex}
+
+/* DASHBOARD */
+.dash{display:flex;flex:1;overflow:hidden}
+.lp{width:200px;flex-shrink:0;background:var(--n1);border-right:1px solid var(--n5);display:flex;flex-direction:column;overflow:hidden}
+.lp-sec{padding:10px 12px 8px;border-bottom:1px solid var(--n5)}
+.lbl{font-size:8px;font-weight:700;color:#64748B;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px}
+.srow{display:flex;gap:4px;margin-bottom:5px}
+.sbox{flex:1;background:#F1F5F9;border:1px solid var(--n5);border-radius:5px;padding:7px 5px;text-align:center}
+.snum{font-size:18px;font-weight:700;color:#1E293B;line-height:1}.slbl{font-size:7px;color:var(--g1);margin-top:2px}
+.alist{overflow-y:auto;flex:1;background:#F8FAFC}
+.ai{padding:9px 12px;border-bottom:1px solid #E2E8F0;cursor:pointer;display:flex;align-items:flex-start;gap:8px;transition:background .15s}
+.ai:hover{background:#EEF2F7}.ai.on{background:#EFF6FF;border-left:2px solid var(--teal2)}
+.adot{width:8px;height:8px;border-radius:50%;margin-top:3px;flex-shrink:0}
+.adot.h{background:var(--red);box-shadow:0 0 4px var(--red)}.adot.m{background:var(--amber)}.adot.l{background:var(--green)}.adot.x{background:var(--g1)}
+.at{font-size:11px;color:#1E293B;font-weight:500}.am{font-size:9px;color:#64748B;margin-top:2px}.ac{font-size:9px;color:var(--teal2);font-weight:500}
+.mp{flex:1;position:relative;overflow:hidden;background:#EEF2F7;min-width:0}
+.mhdr{position:absolute;top:10px;left:10px;right:10px;z-index:5;display:flex;align-items:center;justify-content:space-between}
+.mtit{color:#1E293B;font-size:11px;font-weight:500}
+.mbtns{display:flex;gap:4px}
+.mbtn{background:rgba(255,255,255,.92);border:1px solid var(--n5);color:var(--g1);font-size:10px;padding:4px 9px;border-radius:4px;cursor:pointer;font-family:inherit;transition:all .15s}
+.mbtn:hover,.mbtn.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+#cmap{width:100%;height:100%;min-height:580px}
+.leg{position:absolute;bottom:10px;left:10px;background:rgba(255,255,255,.95);border:1px solid var(--n5);border-radius:6px;padding:8px 10px;z-index:5}
+.lr{display:flex;align-items:center;gap:5px;margin-bottom:3px;font-size:9px;color:var(--g1)}
+.ld{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.nd{position:absolute;bottom:10px;right:10px;background:rgba(255,255,255,.97);border:1px solid var(--n5);border-radius:8px;padding:12px;width:195px;z-index:5}
+.nd-t{font-size:11px;color:#1E293B;font-weight:600;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+.nbadge{font-size:8px;padding:2px 6px;border-radius:10px;font-weight:600}
+.nb-a{background:rgba(239,68,68,.2);color:var(--red)}.nb-w{background:rgba(245,158,11,.2);color:var(--amber)}.nb-ok{background:rgba(34,197,94,.2);color:var(--green)}
+.dr{display:flex;justify-content:space-between;margin-bottom:4px}
+.dl{font-size:9px;color:#64748B}.dv{font-size:9px;color:#1E293B;font-weight:500}
+.dv.t{color:var(--teal2)}.dv.a{color:var(--amber)}.dv.r{color:var(--red)}.dv.g{color:var(--green)}
+.ndbtns{display:flex;flex-direction:column;gap:4px;margin-top:9px}
+.ndbtn{width:100%;border:none;font-size:10px;padding:6px;border-radius:5px;cursor:pointer;font-family:inherit;font-weight:600;transition:all .15s}
+.ndbtn.teal{background:var(--teal);color:#fff}.ndbtn.amber{background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.3);color:var(--amber)}.ndbtn.blue{background:rgba(20,184,166,.12);border:1px solid rgba(20,184,166,.3);color:var(--teal2)}
+.rp{width:210px;flex-shrink:0;background:var(--n1);border-left:1px solid var(--n5);display:flex;flex-direction:column;overflow:hidden}
+.rp-sec{padding:10px 12px;border-bottom:1px solid var(--n5)}
+.hz{margin-bottom:7px}.hzh{display:flex;justify-content:space-between;margin-bottom:3px}
+.hzn{font-size:10px;color:#334155}.hzv{font-size:10px;font-weight:600}
+.hzb{background:var(--n4);height:5px;border-radius:3px;overflow:hidden}.hzf{height:100%;border-radius:3px}
+.pc{background:#F1F5F9;border:1px solid var(--n5);border-radius:5px;padding:8px 10px;margin-bottom:5px}
+.pp{font-size:8px;padding:1px 5px;border-radius:10px;float:right;font-weight:600}
+.pp-h{background:rgba(239,68,68,.2);color:var(--red)}.pp-m{background:rgba(245,158,11,.2);color:var(--amber)}
+.pr-t{font-size:10px;color:#1E293B;font-weight:500}.pd{font-size:9px;color:var(--g1);margin-top:2px}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px}
+.mc{background:#F1F5F9;border-radius:5px;padding:7px 8px;text-align:center}
+.mcn{font-size:15px;font-weight:700;color:var(--teal2)}.mcl{font-size:8px;color:var(--g1)}
+
+/* SIMULATE PANEL — fixed position over everything */
+.sim-panel{
+  position:fixed;top:80px;right:30px;
+  background:#FFFFFF;border:1px solid var(--teal);border-radius:10px;
+  padding:14px;width:190px;z-index:9999;
+  display:none;box-shadow:0 8px 32px rgba(13,148,136,0.3)
+}
+.sim-panel.vis{display:block}
+.sim-t{font-size:11px;color:var(--teal);font-weight:700;margin-bottom:10px;letter-spacing:.5px}
+.sbtn{width:100%;background:#F1F5F9;border:1px solid #CBD5E1;color:#334155;font-size:10px;padding:8px;border-radius:5px;cursor:pointer;text-align:left;font-family:inherit;margin-bottom:5px;transition:all .15s;display:block}
+.sbtn:hover{background:var(--teal);color:#fff;border-color:var(--teal)}
+.sim-close{width:100%;background:transparent;border:1px solid var(--n5);color:var(--g1);font-size:9px;padding:5px;border-radius:5px;cursor:pointer;font-family:inherit;margin-top:4px}
+.sim-close:hover{border-color:var(--red);color:var(--red)}
+
+/* CAMERA HEALTH — full overlay on .sg */
+.cc-ov{
+  position:absolute;inset:0;background:#F8FAFC;z-index:500;
+  display:none;flex-direction:column;border-radius:12px;overflow:hidden
+}
+.cc-ov.open{display:flex}
+.cc-h{padding:14px 18px;border-bottom:1px solid var(--n5);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;background:var(--n1)}
+.cc-title{font-size:14px;color:#1E293B;font-weight:700}.cc-sub{font-size:9px;color:var(--g1);margin-top:2px}
+.cc-cls{background:var(--red);border:none;color:#fff;padding:6px 14px;border-radius:5px;cursor:pointer;font-size:11px;font-family:inherit;font-weight:600}
+.cc-cls:hover{background:#DC2626}
+.cc-tb{padding:10px 18px;border-bottom:1px solid var(--n5);display:flex;align-items:center;gap:8px;flex-shrink:0;background:var(--n2);flex-wrap:wrap}
+.ccf{background:#F1F5F9;border:1px solid #CBD5E1;color:#475569;font-size:10px;padding:5px 11px;border-radius:4px;cursor:pointer;font-family:inherit;transition:all .15s}
+.ccf:hover,.ccf.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.cc-srch{background:#F1F5F9;border:1px solid #CBD5E1;color:#1E293B;font-size:10px;padding:5px 11px;border-radius:4px;font-family:inherit;outline:none;width:150px}
+.cc-srch:focus{border-color:var(--teal2)}.cc-srch::placeholder{color:var(--g2)}
+.cc-stats{display:flex;gap:8px;margin-left:auto}
+.cc-st{background:var(--n4);border-radius:4px;padding:3px 10px;font-size:10px;font-weight:700}
+.cc-bdy{flex:1;overflow:hidden;display:flex}
+.cc-tw{flex:1;overflow-y:auto}
+.cc-tbl{width:100%;border-collapse:collapse}
+.cc-tbl th{background:#F1F5F9;color:#475569;font-size:9px;font-weight:700;letter-spacing:1px;padding:9px 12px;text-align:left;position:sticky;top:0;z-index:2;border-bottom:1px solid var(--n5)}
+.cc-tbl td{padding:9px 12px;font-size:10px;border-bottom:1px solid #E2E8F0;vertical-align:middle}
+.cc-tbl tr:hover td{background:#F1F5F9}
+.sdot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px;vertical-align:middle}
+.s-ok{background:var(--green)}.s-warn{background:var(--amber)}.s-fail{background:var(--red)}
+.st-ok{color:var(--green);font-weight:600}.st-warn{color:var(--amber);font-weight:600}.st-fail{color:var(--red);font-weight:600}
+.bwrap{width:60px;height:5px;background:var(--n4);border-radius:3px;overflow:hidden;display:inline-block;vertical-align:middle;margin-right:4px}
+.bfill{height:100%;border-radius:3px}
+.db{background:#F1F5F9;border:1px solid #CBD5E1;color:var(--teal);font-size:9px;padding:3px 9px;border-radius:4px;cursor:pointer;font-family:inherit;transition:all .15s}
+.db:hover{background:var(--teal);color:#fff;border-color:var(--teal)}
+
+/* DIAG MODAL */
+.modal-wrap{position:fixed;inset:0;background:rgba(15,23,42,.7);z-index:1000;display:none;align-items:center;justify-content:center}
+.modal-wrap.open{display:flex}
+.modal-box{background:#FFFFFF;border:1px solid var(--teal);border-radius:10px;padding:18px;width:340px;max-height:85vh;overflow-y:auto}
+.modal-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.modal-ttl{font-size:13px;color:#1E293B;font-weight:700}
+.modal-x{background:none;border:none;color:var(--g1);cursor:pointer;font-size:18px;font-family:inherit;padding:0 4px}
+.dg-sec{margin-bottom:10px}
+.dg-st{font-size:9px;font-weight:700;color:var(--g1);letter-spacing:1px;text-transform:uppercase;margin-bottom:7px;padding-bottom:4px;border-bottom:1px solid var(--n5)}
+.pr-row{display:flex;align-items:center;gap:5px;margin-bottom:5px}
+.pr-dot{width:7px;height:7px;border-radius:50%}
+.pr-ok{background:var(--green)}.pr-fail{background:var(--red)}.pr-warn{background:var(--amber)}
+.pr-l{font-size:10px;color:#64748B}.pr-v{font-size:10px;color:#1E293B;margin-left:auto;font-weight:500}
+.dg-r{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.dg-l{font-size:10px;color:#64748B}.dg-v{font-size:10px;font-weight:600;color:#1E293B}
+.dg-bar{width:80px;height:5px;background:var(--n4);border-radius:3px;overflow:hidden}
+.dg-bf{height:100%;border-radius:3px}
+.tl{display:flex;gap:2px;margin-top:5px}.tld{flex:1;height:8px;border-radius:2px}
+.act-row{display:flex;gap:8px;margin-top:12px}
+.act-btn{flex:1;padding:9px;border-radius:5px;font-size:10px;font-weight:700;cursor:pointer;border:none;font-family:inherit}
+.act-a{background:var(--amber);color:#000}.act-t{background:var(--teal);color:#fff}.act-r{background:var(--red);color:#fff}
+.iss-box{background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.2);border-radius:5px;padding:9px 11px;font-size:10px}
+
+/* FOOTAGE MODAL */
+.ft-screen{background:#1E293B;border-radius:5px;height:130px;border:1px solid var(--n5);position:relative;overflow:hidden;margin-bottom:10px}
+.ft-scan{position:absolute;left:0;right:0;height:1px;background:rgba(20,184,166,.4);animation:scan 2s linear infinite}
+@keyframes scan{0%{top:0}100%{top:100%}}
+.ft-person{width:18px;height:36px;background:rgba(239,68,68,.5);border:1px solid var(--red);border-radius:2px;position:absolute;left:42%;top:28%;animation:wander 3s ease-in-out infinite}
+@keyframes wander{0%,100%{left:42%}50%{left:56%}}
+.ft-ov{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:5px 7px}
+.ft-top{display:flex;justify-content:space-between}
+.ft-tag{font-size:8px;background:rgba(239,68,68,.85);color:#fff;padding:2px 5px;border-radius:3px;font-weight:600}
+.ft-ts{font-size:8px;color:rgba(255,255,255,.65)}.ft-bot{font-size:8px;color:rgba(255,255,255,.4)}
+.ft-meta{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.ft-mi{background:#F1F5F9;border-radius:4px;padding:7px 9px}
+.ft-ml{font-size:8px;color:var(--g1)}.ft-mv{font-size:11px;color:#1E293B;font-weight:600;margin-top:2px}
+.ft-acts{display:flex;gap:8px;margin-top:12px}
+.ft-act{flex:1;padding:9px;border-radius:5px;font-size:11px;font-weight:700;cursor:pointer;border:none;font-family:inherit}
+.ft-lock{background:var(--amber);color:#000}.ft-disp{background:var(--teal);color:#fff}
+
+/* CCTV */
+.cctv-panel{display:flex;flex:1;overflow:hidden;flex-direction:column}
+.cv-hdr{padding:8px 14px;background:var(--n1);border-bottom:1px solid var(--n5);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.cv-title{font-size:12px;color:#1E293B;font-weight:600}
+.lbtns{display:flex;gap:4px}
+.lbtn{background:#F1F5F9;border:1px solid #CBD5E1;color:#475569;font-size:10px;padding:4px 9px;border-radius:4px;cursor:pointer;font-family:inherit;transition:all .15s}
+.lbtn:hover,.lbtn.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.cv-body{display:flex;flex:1;overflow:hidden;min-height:0}
+.cs-list-wrap{width:175px;flex-shrink:0;background:#F8FAFC;border-right:1px solid var(--n5);overflow-y:auto}
+.csi{padding:8px 11px;border-bottom:1px solid var(--n4);cursor:pointer;display:flex;align-items:center;gap:7px;transition:background .15s}
+.csi:hover{background:#EEF2F7}.csi.on{background:#EFF6FF;border-left:2px solid var(--teal2)}
+.csi-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.csi-dot.ok{background:var(--green)}.csi-dot.warn{background:var(--amber)}.csi-dot.fail{background:var(--red)}
+.csi-name{font-size:10px;color:#1E293B;font-weight:500}.csi-loc{font-size:8px;color:var(--g1);margin-top:1px}
+.cbadge{font-size:8px;padding:1px 5px;border-radius:3px;font-weight:600;margin-left:auto;flex-shrink:0}
+.cb-alert{background:rgba(239,68,68,.2);color:var(--red)}.cb-ok{background:rgba(34,197,94,.15);color:var(--green)}.cb-off{background:rgba(148,163,184,.15);color:var(--g1)}
+.cam-grid-area{flex:1;overflow:hidden;padding:8px;display:flex;flex-direction:column}
+.cam-grid{display:grid;gap:6px;flex:1}
+.cam-grid.g4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.cam-grid.g6{grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr}
+.cam-grid.g9{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr)}
+.cam-cell{background:#F1F5F9;border:1px solid var(--n5);border-radius:6px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:border-color .2s}
+.cam-cell:hover{border-color:var(--teal2)}
+.cam-cell.alert-cell{border-color:var(--red);animation:ab 1.5s infinite}
+@keyframes ab{0%,100%{border-color:var(--red)}50%{border-color:#7f1d1d}}
+.cam-screen{flex:1;position:relative;overflow:hidden;min-height:80px}
+.cam-canvas{width:100%;height:100%;display:block}
+.co-top{position:absolute;top:0;left:0;right:0;padding:4px 6px;display:flex;justify-content:space-between;background:linear-gradient(to bottom,rgba(3,8,16,.8),transparent)}
+.cam-id-l{font-size:9px;color:#fff;font-weight:700}.cam-ts-l{font-size:8px;color:rgba(255,255,255,.85)}
+.co-bot{position:absolute;bottom:0;left:0;right:0;padding:4px 6px;background:linear-gradient(to top,rgba(3,8,16,.85),transparent);display:flex;justify-content:space-between;align-items:flex-end}
+.cam-loc-l{font-size:8px;color:var(--g3)}
+.cam-stag{font-size:8px;padding:1px 5px;border-radius:3px;font-weight:700}
+.stag-live{background:rgba(239,68,68,.85);color:#fff}.stag-alert{background:var(--red);color:#fff;animation:blink 1s infinite}.stag-ok{background:rgba(34,197,94,.2);color:var(--green)}
+.cam-footer{padding:4px 8px;background:#EEF2F7;border-top:1px solid var(--n5);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.cf-l{display:flex;align-items:center;gap:4px}.cf-dot{width:6px;height:6px;border-radius:50%}.cf-txt{font-size:8px;color:var(--g1)}
+.cf-btns{display:flex;gap:3px}
+.cf-btn{background:var(--n4);border:1px solid var(--n5);color:var(--teal2);font-size:8px;padding:2px 7px;border-radius:3px;cursor:pointer;font-family:inherit;transition:all .15s}
+.cf-btn:hover{background:var(--teal);color:#fff;border-color:var(--teal)}
+.cf-btn.red{color:var(--red);border-color:rgba(239,68,68,.3)}.cf-btn.red:hover{background:var(--red);color:#fff}
+.offline-screen{flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;min-height:80px;background:#E2EAF4}
+.offline-txt{font-size:10px;color:var(--g2);font-weight:500}
+
+/* FULLSCREEN CCTV */
+.fs-wrap{position:fixed;inset:0;background:rgba(240,245,252,.98);z-index:800;display:none;flex-direction:column}
+.fs-wrap.open{display:flex}
+.fs-hdr{padding:10px 18px;background:var(--n1);border-bottom:1px solid var(--n5);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.fs-title{font-size:14px;color:#1E293B;font-weight:600}.fs-meta{font-size:10px;color:#64748B}
+.fs-close{background:var(--n4);border:1px solid var(--n5);color:var(--g1);padding:5px 14px;border-radius:5px;cursor:pointer;font-size:11px;font-family:inherit}
+.fs-close:hover{background:var(--red);color:#fff;border-color:var(--red)}
+.fs-body{flex:1;display:flex;overflow:hidden;min-height:0}
+.fs-main{flex:1;position:relative;background:#1E293B;overflow:hidden}
+.fs-canvas{width:100%;height:100%;display:block}
+.fs-sb{width:230px;flex-shrink:0;background:#F8FAFC;border-left:1px solid var(--n5);overflow-y:auto;padding:14px}
+.fs-slbl{font-size:9px;font-weight:700;color:var(--g1);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px}
+.fs-r{display:flex;justify-content:space-between;margin-bottom:7px}
+.fs-l{font-size:10px;color:#64748B}.fs-v{font-size:10px;color:#1E293B;font-weight:500}
+.fs-v.t{color:var(--teal2)}.fs-v.g{color:var(--green)}.fs-v.r{color:var(--red)}.fs-v.a{color:var(--amber)}
+.fs-div{border:none;border-top:1px solid var(--n5);margin:10px 0}
+.fs-act{width:100%;background:#F1F5F9;border:1px solid #CBD5E1;color:#334155;font-size:10px;padding:9px;border-radius:5px;cursor:pointer;text-align:left;font-family:inherit;margin-bottom:5px;transition:all .15s}
+.fs-act:hover{background:var(--teal);color:#fff;border-color:var(--teal)}
+.fs-act.danger:hover{background:var(--red);border-color:var(--red)}
+.ai-box{position:absolute;border:1.5px solid var(--red);border-radius:3px;pointer-events:none}
+.ai-lbl{position:absolute;font-size:8px;background:var(--red);color:#fff;padding:1px 5px;white-space:nowrap;top:-16px;left:0;font-weight:600}
+.scanline{position:absolute;left:0;right:0;height:1px;background:rgba(20,184,166,.3);animation:scan 3s linear infinite;pointer-events:none}
+
+/* CITIZEN */
+.cit-outer{flex:1;display:flex;gap:16px;background:#EEF2F7;padding:18px;overflow:hidden}
+.cit-phone-col{flex-shrink:0;display:flex;align-items:flex-start;justify-content:center}
+.cit-info-col{flex:1;display:flex;flex-direction:column;gap:12px;overflow-y:auto}
+.phone{width:270px;background:#FFFFFF;border-radius:28px;border:2px solid var(--n5);overflow:hidden}
+.notch{background:#0a0f1e;height:26px;display:flex;align-items:center;justify-content:center}
+.nbar{width:56px;height:4px;background:var(--n5);border-radius:2px}
+.a-hdr{background:#F8FAFC;padding:10px 13px 0;border-bottom:1px solid #CBD5E1}
+.a-logo{color:#1E293B;font-weight:700;font-size:14px}.a-logo b{color:var(--teal2)}.a-sub{font-size:9px;color:var(--g1);margin-top:1px}
+.ph-nav{display:flex;gap:2px;margin-top:8px;border-bottom:none}
+.ph-tab{flex:1;background:transparent;border:none;border-bottom:2px solid transparent;color:var(--g1);font-size:9px;font-weight:600;padding:6px 4px;cursor:pointer;font-family:inherit;transition:all .2s;text-transform:uppercase;letter-spacing:.5px}
+.ph-tab:hover{color:#fff}.ph-tab.on{color:var(--teal2);border-bottom-color:var(--teal2)}
+.a-body{padding:10px 12px;overflow-y:auto;max-height:500px}
+.a-srbtn{background:var(--teal);border:none;color:#fff;width:100%;padding:10px;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;margin-bottom:10px}
+.a-lbl{font-size:8px;font-weight:700;color:var(--g1);letter-spacing:1px;text-transform:uppercase;margin-bottom:5px}
+.zc{background:#F1F5F9;border-radius:7px;padding:9px 11px;margin-bottom:4px;cursor:pointer;display:flex;align-items:center;gap:8px}
+.zc:hover{background:#E2E8F0}
+.zrd{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.zn{font-size:10px;color:#1E293B;font-weight:500}.zd{font-size:8px;color:var(--g1);margin-top:1px}.zs{font-size:10px;font-weight:700}
+.panic-btn{background:var(--red);border:none;color:#fff;width:100%;padding:11px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;margin:6px 0;animation:pbpulse 2s infinite}
+@keyframes pbpulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.4)}50%{box-shadow:0 0 0 6px rgba(239,68,68,0)}}
+.rc{background:#F1F5F9;border-radius:7px;padding:9px 11px;margin-bottom:4px}
+.rrt{font-size:10px;color:#1E293B;font-weight:500}.rrtm{font-size:8px;color:var(--g1);margin-left:5px}.rrl{font-size:8px;color:var(--teal2);margin-top:2px}
+.ca-item{border-left:2px solid rgba(245,158,11,.4)}
+/* ROUTE */
+.route-note{font-size:9px;color:#475569;margin-bottom:8px;line-height:1.4;background:rgba(13,148,136,.08);padding:6px 8px;border-radius:5px;border-left:2px solid var(--teal)}
+.inp-row{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.inp-icon{font-size:12px;flex-shrink:0;width:18px;text-align:center}
+.ph-sel{flex:1;background:#F1F5F9;border:1px solid #CBD5E1;color:#1E293B;font-size:10px;padding:7px 8px;border-radius:6px;font-family:inherit;outline:none;cursor:pointer}
+.ph-sel:focus{border-color:var(--teal2)}
+.rt-pref{flex:1;background:#F1F5F9;border:1px solid #CBD5E1;color:#475569;font-size:9px;padding:6px 4px;border-radius:5px;cursor:pointer;font-family:inherit;transition:all .15s;text-align:center}
+.rt-pref:hover,.rt-pref.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.rt-map-box{background:#EEF2F7;border:1px solid var(--n5);border-radius:8px;height:140px;margin-bottom:8px;overflow:hidden;position:relative}
+.rt-cards{}
+.rt-card{background:#F8FAFC;border:1px solid #CBD5E1;border-radius:7px;padding:9px 11px;margin-bottom:6px;cursor:pointer;transition:border-color .2s}
+.rt-card:hover{border-color:var(--teal)}.rt-card.best{border-color:var(--teal);background:rgba(13,148,136,.07)}
+.rt-card-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
+.rt-card-name{font-size:10px;color:#1E293B;font-weight:600}
+.rt-badge{font-size:8px;padding:2px 7px;border-radius:10px;font-weight:700}
+.rtb-safe{background:rgba(34,197,94,.2);color:var(--green)}.rtb-fast{background:rgba(245,158,11,.2);color:var(--amber)}.rtb-risk{background:rgba(239,68,68,.2);color:var(--red)}
+.rt-segs{display:flex;gap:3px;margin-bottom:5px}
+.rt-seg{height:4px;border-radius:2px;flex:1}
+.rt-meta{display:flex;gap:8px}
+.rt-mi{font-size:8px;color:var(--g1)}.rt-mi b{color:#fff}
+/* COMMUNITY */
+.comm-send-box{background:rgba(13,148,136,.08);border:1px solid rgba(13,148,136,.2);border-radius:8px;padding:10px 11px;margin-bottom:8px}
+.inc-types{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:2px}
+.inc-btn{background:#F1F5F9;border:1px solid #CBD5E1;color:#475569;font-size:9px;padding:5px 7px;border-radius:5px;cursor:pointer;font-family:inherit;transition:all .15s}
+.inc-btn:hover,.inc-btn.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.radius-row{display:flex;gap:4px;margin-bottom:6px}
+.rad-btn{flex:1;background:#F1F5F9;border:1px solid #CBD5E1;color:#475569;font-size:9px;padding:5px;border-radius:5px;cursor:pointer;font-family:inherit;transition:all .15s;text-align:center}
+.rad-btn:hover,.rad-btn.on{background:rgba(245,158,11,.2);color:var(--amber);border-color:var(--amber)}
+.reach-est{font-size:9px;color:var(--teal2);margin-bottom:7px;text-align:center}
+.comm-send-btn{width:100%;background:var(--amber);border:none;color:#000;font-size:11px;font-weight:700;padding:10px;border-radius:7px;cursor:pointer;font-family:inherit;transition:all .2s}
+.comm-send-btn:hover{background:#D97706}
+.cf-entry{background:#F1F5F9;border-radius:7px;padding:9px 11px;margin-bottom:5px;border-left:3px solid var(--amber);animation:fadeIn .4s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+.cf-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px}
+.cf-type{font-size:10px;color:#1E293B;font-weight:600}.cf-time{font-size:8px;color:var(--g1)}
+.cf-loc{font-size:8px;color:var(--teal2);margin-bottom:3px}
+.cf-reach{font-size:8px;color:var(--amber);font-weight:500}
+/* FEAT CARDS */
+.feat-card{background:#FFFFFF;border:1px solid var(--n5);border-radius:10px;padding:16px;flex:1}
+.fc-icon{font-size:24px;margin-bottom:6px}
+.fc-title{font-size:14px;color:#1E293B;font-weight:700;margin-bottom:6px}
+.fc-desc{font-size:11px;color:#475569;line-height:1.6;margin-bottom:10px}
+.fc-chips{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.fc-chip{font-size:10px;padding:5px 10px;border-radius:5px;font-weight:500}
+.fc-chip.green{background:rgba(34,197,94,.12);color:var(--green)}
+.fc-chip.amber{background:rgba(245,158,11,.12);color:var(--amber)}
+.fc-chip.blue{background:rgba(20,184,166,.12);color:var(--teal2)}
+.fc-chip.red{background:rgba(239,68,68,.12);color:var(--red)}
+.fc-stats-row{display:flex;gap:8px;margin-bottom:10px}
+.fc-stat{flex:1;background:var(--n4);border-radius:6px;padding:8px;text-align:center}
+.fc-sn{font-size:18px;font-weight:700;color:var(--teal2)}.fc-sl{font-size:8px;color:var(--g1);margin-top:2px}
+.fc-note{font-size:10px;color:#64748B;border-top:1px solid var(--n5);padding-top:8px;line-height:1.5}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:rgba(13,148,136,.97);color:#fff;font-size:12px;font-weight:500;padding:9px 18px;border-radius:24px;z-index:9999;opacity:0;transition:opacity .3s;white-space:nowrap;pointer-events:none;box-shadow:0 4px 20px rgba(13,148,136,.4)}
+.toast.show{opacity:1}
+.ticker{background:var(--n1);border-top:1px solid var(--n5);padding:5px 16px;flex-shrink:0;display:flex;align-items:center;gap:12px;overflow:hidden}
+.tick-l{font-size:9px;font-weight:700;color:var(--teal2);letter-spacing:1px;white-space:nowrap}
+.tick-s{font-size:9px;color:#475569;white-space:nowrap;overflow:hidden;flex:1}
+.tick-t{display:inline-block;animation:scroll 35s linear infinite}
+@keyframes scroll{0%{transform:translateX(100%)}100%{transform:translateX(-100%)}}
+.np{animation:np 2s infinite}
+@keyframes np{0%,100%{opacity:1}50%{opacity:.4}}
+</style>
+</head><body>
+
+<div class="sg" id="sg">
+  <div class="tb">
+    <div class="tb-l">
+      <span class="logo">Safe<b>Grid</b></span>
+      <span class="live">LIVE</span>
+      <span style="font-size:10px;color:var(--g1)">Patna Command Centre · Ward 12 · 22:43 IST</span>
+    </div>
+    <div class="tb-r">
+      <button class="tbtn on" id="btn-dash">Police Dashboard</button>
+      <button class="tbtn" id="btn-cctv">Live CCTV View</button>
+      <button class="tbtn" id="btn-cit">Citizen App</button>
+      <button class="tbtn amb" id="btn-health">Camera Health</button>
+      <button class="tbtn" id="btn-sim">Simulate Event</button>
+    </div>
+  </div>
+
+  <div class="tab-body">
+    <!-- DASHBOARD TAB -->
+    <div class="tab-panel on" id="tab-dash">
+      <div class="dash">
+        <div class="lp">
+          <div class="lp-sec">
+            <div class="lbl">Node Status · Live</div>
+            <div class="srow">
+              <div class="sbox"><div class="snum" style="color:var(--teal2)" id="s-active">94</div><div class="slbl">Active</div></div>
+              <div class="sbox"><div class="snum" style="color:var(--amber)" id="s-alert">3</div><div class="slbl">Alert</div></div>
+              <div class="sbox"><div class="snum" style="color:var(--red)" id="s-off">3</div><div class="slbl">Offline</div></div>
+            </div>
+            <div class="srow">
+              <div class="sbox"><div class="snum" style="color:var(--green);font-size:14px">↓21%</div><div class="slbl">Crime this month</div></div>
+              <div class="sbox"><div class="snum" style="font-size:12px">187ms</div><div class="slbl">Alert latency</div></div>
+            </div>
+          </div>
+          <div class="lp-sec" style="padding-bottom:5px"><div class="lbl">Alert Queue</div></div>
+          <div class="alist" id="alist">
+            <div class="ai on" data-id="N-047" data-sev="h" data-ev="Loitering detected" data-loc="Boring Road Market" data-time="22:38" data-conf="94%" data-crowd="3"><div class="adot h"></div><div><div class="at">Loitering · N-047</div><div class="am">Boring Road · 22:38</div><div class="ac">Confidence: 94%</div></div></div>
+            <div class="ai" data-id="N-023" data-sev="h" data-ev="Crowd density spike" data-loc="Patna Junction Area" data-time="22:35" data-conf="89%" data-crowd="12"><div class="adot h"></div><div><div class="at">Crowd spike · N-023</div><div class="am">Patna Junction · 22:35</div><div class="ac">Confidence: 89%</div></div></div>
+            <div class="ai" data-id="N-061" data-sev="m" data-ev="Unusual movement" data-loc="Rajendra Nagar Ext." data-time="22:31" data-conf="76%" data-crowd="2"><div class="adot m"></div><div><div class="at">Movement · N-061</div><div class="am">Rajendra Nagar · 22:31</div><div class="ac">Confidence: 76%</div></div></div>
+            <div class="ai" data-id="N-012" data-sev="l" data-ev="Panic button pressed" data-loc="Kankarbagh" data-time="22:19" data-conf="100%" data-crowd="1"><div class="adot l"></div><div><div class="at">Panic button · N-012</div><div class="am">Kankarbagh · 22:19</div><div class="ac">Confidence: 100%</div></div></div>
+            <div class="ai" data-id="N-088" data-sev="x" data-ev="Node offline" data-loc="Patliputra Colony" data-time="22:14" data-conf="—" data-crowd="0"><div class="adot x"></div><div><div class="at">Offline · N-088</div><div class="am">Patliputra Colony · 22:14</div><div class="ac" style="color:var(--g1)">Maintenance flagged</div></div></div>
+          </div>
+        </div>
+
+        <div class="mp" id="mp">
+          <div class="mhdr">
+            <span class="mtit">Live Node Map · Patna Ward 12 · 100 Nodes</span>
+            <div class="mbtns">
+              <button class="mbtn on" id="mbtn-nodes">Nodes</button>
+              <button class="mbtn" id="mbtn-heat">Heatmap</button>
+              <button class="mbtn" id="mbtn-patrol">Patrol</button>
+            </div>
+          </div>
+          <svg id="cmap" viewBox="0 0 420 340">
+            <defs>
+              <radialGradient id="gh"><stop offset="0%" stop-color="#EF4444" stop-opacity=".6"/><stop offset="100%" stop-color="#EF4444" stop-opacity="0"/></radialGradient>
+              <radialGradient id="gm"><stop offset="0%" stop-color="#F59E0B" stop-opacity=".5"/><stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/></radialGradient>
+              <radialGradient id="gl"><stop offset="0%" stop-color="#22C55E" stop-opacity=".3"/><stop offset="100%" stop-color="#22C55E" stop-opacity="0"/></radialGradient>
+            </defs>
+            <g stroke="#CBD5E1" stroke-width="5" fill="none" opacity=".45">
+              <line x1="0" y1="170" x2="420" y2="170"/><line x1="210" y1="0" x2="210" y2="340"/>
+              <line x1="0" y1="85" x2="420" y2="85"/><line x1="0" y1="255" x2="420" y2="255"/>
+              <line x1="105" y1="0" x2="105" y2="340"/><line x1="315" y1="0" x2="315" y2="340"/>
+            </g>
+            <g fill="#F1F5F9" stroke="#CBD5E1" stroke-width=".5" opacity=".55">
+              <rect x="10" y="10" width="88" height="68" rx="3"/><rect x="10" y="93" width="88" height="68" rx="3"/><rect x="10" y="176" width="88" height="68" rx="3"/><rect x="10" y="259" width="88" height="68" rx="3"/>
+              <rect x="115" y="10" width="88" height="68" rx="3"/><rect x="115" y="93" width="88" height="68" rx="3"/><rect x="115" y="176" width="88" height="68" rx="3"/><rect x="115" y="259" width="88" height="68" rx="3"/>
+              <rect x="220" y="10" width="88" height="68" rx="3"/><rect x="220" y="93" width="88" height="68" rx="3"/><rect x="220" y="176" width="88" height="68" rx="3"/><rect x="220" y="259" width="88" height="68" rx="3"/>
+              <rect x="325" y="10" width="88" height="68" rx="3"/><rect x="325" y="93" width="88" height="68" rx="3"/><rect x="325" y="176" width="88" height="68" rx="3"/><rect x="325" y="259" width="88" height="68" rx="3"/>
+            </g>
+            <text x="54" y="50" fill="#64748B" font-size="8" font-family="system-ui" text-anchor="middle">Boring Road</text>
+            <text x="54" y="133" fill="#64748B" font-size="8" font-family="system-ui" text-anchor="middle">Kankarbagh</text>
+            <text x="159" y="50" fill="#64748B" font-size="8" font-family="system-ui" text-anchor="middle">Rajendra Nagar</text>
+            <text x="264" y="50" fill="#64748B" font-size="8" font-family="system-ui" text-anchor="middle">Patna Junction</text>
+            <text x="369" y="50" fill="#64748B" font-size="8" font-family="system-ui" text-anchor="middle">Patliputra Colony</text>
+            <text x="54" y="216" fill="#64748B" font-size="8" font-family="system-ui" text-anchor="middle">Bailey Road</text>
+            <text x="264" y="216" fill="#64748B" font-size="8" font-family="system-ui" text-anchor="middle">Chowk</text>
+            <g id="layer-heat" opacity="0" style="transition:opacity .5s">
+              <ellipse cx="54" cy="55" rx="55" ry="46" fill="url(#gh)"/><ellipse cx="264" cy="55" rx="50" ry="42" fill="url(#gh)"/>
+              <ellipse cx="159" cy="130" rx="44" ry="36" fill="url(#gm)"/><ellipse cx="264" cy="215" rx="50" ry="42" fill="url(#gm)"/>
+              <ellipse cx="369" cy="55" rx="38" ry="33" fill="url(#gl)"/><ellipse cx="54" cy="215" rx="38" ry="33" fill="url(#gl)"/>
+            </g>
+            <g id="layer-patrol" opacity="0" style="transition:opacity .5s">
+              <path d="M54,55 L159,130 L264,55 L264,215" stroke="#F59E0B" stroke-width="2" fill="none" stroke-dasharray="6,3"/>
+              <circle cx="54" cy="55" r="6" fill="var(--amber)"/>
+              <text x="66" y="52" fill="#F59E0B" font-size="9" font-family="system-ui">PCR-04</text>
+            </g>
+            <g id="layer-nodes">
+              <g fill="#22C55E" opacity=".85">
+                <circle cx="20" cy="22" r="4"/><circle cx="54" cy="18" r="4"/><circle cx="88" cy="22" r="4"/><circle cx="16" cy="55" r="4"/><circle cx="88" cy="55" r="4"/><circle cx="20" cy="72" r="4"/><circle cx="54" cy="76" r="4"/><circle cx="88" cy="72" r="4"/>
+                <circle cx="16" cy="106" r="4"/><circle cx="54" cy="102" r="4"/><circle cx="88" cy="106" r="4"/><circle cx="20" cy="130" r="4"/><circle cx="88" cy="130" r="4"/><circle cx="16" cy="152" r="4"/><circle cx="54" cy="156" r="4"/><circle cx="88" cy="152" r="4"/>
+                <circle cx="126" cy="22" r="4"/><circle cx="159" cy="18" r="4"/><circle cx="192" cy="22" r="4"/><circle cx="122" cy="55" r="4"/><circle cx="196" cy="55" r="4"/><circle cx="126" cy="76" r="4"/><circle cx="159" cy="78" r="4"/><circle cx="192" cy="76" r="4"/>
+                <circle cx="126" cy="106" r="4"/><circle cx="159" cy="102" r="4"/><circle cx="192" cy="106" r="4"/><circle cx="122" cy="130" r="4"/><circle cx="196" cy="130" r="4"/><circle cx="126" cy="156" r="4"/><circle cx="159" cy="158" r="4"/><circle cx="192" cy="156" r="4"/>
+                <circle cx="231" cy="22" r="4"/><circle cx="264" cy="18" r="4"/><circle cx="297" cy="22" r="4"/><circle cx="227" cy="55" r="4"/><circle cx="301" cy="55" r="4"/><circle cx="231" cy="76" r="4"/><circle cx="264" cy="78" r="4"/><circle cx="297" cy="76" r="4"/>
+                <circle cx="231" cy="106" r="4"/><circle cx="264" cy="102" r="4"/><circle cx="297" cy="106" r="4"/><circle cx="227" cy="130" r="4"/><circle cx="301" cy="130" r="4"/><circle cx="231" cy="156" r="4"/><circle cx="264" cy="158" r="4"/><circle cx="297" cy="156" r="4"/>
+                <circle cx="336" cy="22" r="4"/><circle cx="369" cy="18" r="4"/><circle cx="402" cy="22" r="4"/><circle cx="336" cy="76" r="4"/><circle cx="369" cy="78" r="4"/><circle cx="402" cy="76" r="4"/><circle cx="336" cy="106" r="4"/><circle cx="369" cy="102" r="4"/>
+                <circle cx="20" cy="189" r="4"/><circle cx="54" cy="185" r="4"/><circle cx="88" cy="189" r="4"/><circle cx="20" cy="216" r="4"/><circle cx="88" cy="216" r="4"/><circle cx="20" cy="242" r="4"/><circle cx="54" cy="244" r="4"/><circle cx="88" cy="242" r="4"/>
+                <circle cx="126" cy="189" r="4"/><circle cx="159" cy="185" r="4"/><circle cx="192" cy="189" r="4"/><circle cx="126" cy="216" r="4"/><circle cx="192" cy="216" r="4"/><circle cx="126" cy="244" r="4"/><circle cx="159" cy="244" r="4"/><circle cx="192" cy="244" r="4"/>
+                <circle cx="231" cy="189" r="4"/><circle cx="297" cy="189" r="4"/><circle cx="231" cy="244" r="4"/><circle cx="264" cy="244" r="4"/><circle cx="297" cy="244" r="4"/>
+                <circle cx="336" cy="189" r="4"/><circle cx="369" cy="189" r="4"/><circle cx="402" cy="189" r="4"/><circle cx="336" cy="216" r="4"/><circle cx="402" cy="216" r="4"/><circle cx="336" cy="244" r="4"/><circle cx="369" cy="244" r="4"/><circle cx="402" cy="244" r="4"/>
+              </g>
+              <circle id="node-047" cx="47" cy="48" r="8" fill="var(--red)" class="np" style="cursor:pointer"/>
+              <circle id="node-023" cx="264" cy="48" r="8" fill="var(--red)" class="np" style="cursor:pointer;animation-delay:.7s"/>
+              <circle id="node-061" cx="159" cy="130" r="7" fill="var(--amber)" class="np" style="cursor:pointer;animation-delay:.3s"/>
+              <circle cx="369" cy="55" r="5" fill="var(--g1)" opacity=".4"/>
+              <circle cx="402" cy="152" r="5" fill="var(--g1)" opacity=".4"/>
+              <circle cx="54" cy="216" r="5" fill="var(--g1)" opacity=".4"/>
+            </g>
+          </svg>
+          <div class="leg">
+            <div class="lr"><div class="ld" style="background:var(--green)"></div>Active (94)</div>
+            <div class="lr"><div class="ld" style="background:var(--red);box-shadow:0 0 4px var(--red)"></div>Alert (3)</div>
+            <div class="lr"><div class="ld" style="background:var(--amber)"></div>Warning (1)</div>
+            <div class="lr"><div class="ld" style="background:var(--g1)"></div>Offline (3)</div>
+          </div>
+          <div class="nd" id="nd">
+            <div class="nd-t"><span id="nd-id">N-047</span><span class="nbadge nb-a" id="nd-badge">ALERT</span></div>
+            <div class="dr"><span class="dl">Location</span><span class="dv" id="nd-loc">Boring Road Market</span></div>
+            <div class="dr"><span class="dl">Event</span><span class="dv r" id="nd-ev">Loitering detected</span></div>
+            <div class="dr"><span class="dl">Confidence</span><span class="dv t" id="nd-conf">94%</span></div>
+            <div class="dr"><span class="dl">Time</span><span class="dv" id="nd-time">22:38 IST</span></div>
+            <div class="dr"><span class="dl">Crowd count</span><span class="dv a" id="nd-crowd">3 persons</span></div>
+            <div class="dr"><span class="dl">Data sent</span><span class="dv g">187 bytes</span></div>
+            <div class="ndbtns">
+              <button class="ndbtn teal" id="btn-footage">Request Clip Evidence</button>
+              <button class="ndbtn amber" id="btn-health-node">Camera Health Check</button>
+              <button class="ndbtn blue" id="btn-goto-cctv">View Live Camera Feed</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="rp">
+          <div class="rp-sec">
+            <div class="lbl">Crime Heatmap · Last 24h</div>
+            <div class="hz"><div class="hzh"><span class="hzn">Boring Road</span><span class="hzv" style="color:var(--red)">HIGH</span></div><div class="hzb"><div class="hzf" style="width:85%;background:var(--red)"></div></div></div>
+            <div class="hz"><div class="hzh"><span class="hzn">Patna Junction Area</span><span class="hzv" style="color:var(--red)">HIGH</span></div><div class="hzb"><div class="hzf" style="width:78%;background:var(--red)"></div></div></div>
+            <div class="hz"><div class="hzh"><span class="hzn">Chowk Market</span><span class="hzv" style="color:var(--amber)">MED</span></div><div class="hzb"><div class="hzf" style="width:55%;background:var(--amber)"></div></div></div>
+            <div class="hz"><div class="hzh"><span class="hzn">Rajendra Nagar</span><span class="hzv" style="color:var(--amber)">MED</span></div><div class="hzb"><div class="hzf" style="width:42%;background:var(--amber)"></div></div></div>
+            <div class="hz"><div class="hzh"><span class="hzn">Patliputra Colony</span><span class="hzv" style="color:var(--green)">LOW</span></div><div class="hzb"><div class="hzf" style="width:22%;background:var(--green)"></div></div></div>
+          </div>
+          <div class="rp-sec" style="flex:1;overflow-y:auto">
+            <div class="lbl">AI Patrol Suggestions</div>
+            <div class="pc"><span class="pp pp-h">P1</span><div class="pr-t">PCR-04 → Boring Road</div><div class="pd">Loitering · 94% · 3 persons</div></div>
+            <div class="pc"><span class="pp pp-h">P2</span><div class="pr-t">PCR-07 → Patna Junction</div><div class="pd">Crowd spike · 22:35</div></div>
+            <div class="pc"><span class="pp pp-m">P3</span><div class="pr-t">PCR-02 → Rajendra Nagar</div><div class="pd">Movement · 76% conf.</div></div>
+            <div class="lbl" style="margin-top:10px">Response Metrics</div>
+            <div class="mgrid">
+              <div class="mc"><div class="mcn">4.2m</div><div class="mcl">Avg response</div></div>
+              <div class="mc"><div class="mcn" style="color:var(--green)">↓31%</div><div class="mcl">vs pre-SafeGrid</div></div>
+              <div class="mc"><div class="mcn" style="color:#fff">187ms</div><div class="mcl">Latency</div></div>
+              <div class="mc"><div class="mcn" style="color:var(--amber)">94%</div><div class="mcl">Node uptime</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CCTV TAB -->
+    <div class="tab-panel" id="tab-cctv">
+      <div class="cctv-panel">
+        <div class="cv-hdr">
+          <div style="display:flex;align-items:center;gap:10px">
+            <span class="cv-title">Live CCTV Feed · Ward 12</span>
+            <div class="lbtns">
+              <button class="lbtn on" id="lb-4">2×2</button>
+              <button class="lbtn" id="lb-6">3×2</button>
+              <button class="lbtn" id="lb-9">3×3</button>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center">
+            <button class="lbtn" id="btn-alerts-only">Alert Cams Only</button>
+            <button class="lbtn on" id="btn-all-cams">All Cameras</button>
+            <span style="font-size:10px;color:var(--g1)" id="cv-info">Showing 4 feeds · Click to expand</span>
+          </div>
+        </div>
+        <div class="cv-body">
+          <div class="cs-list-wrap" id="cs-list"></div>
+          <div class="cam-grid-area">
+            <div class="cam-grid g4" id="cam-grid"></div>
+          </div>
+        </div>
+        <div class="fs-wrap" id="fs-wrap">
+          <div class="fs-hdr">
+            <div><div class="fs-title" id="fs-title">N-047 · Boring Road</div><div class="fs-meta" id="fs-meta">Live · 1080p · AES-256</div></div>
+            <div style="display:flex;gap:8px;align-items:center"><span class="live">LIVE</span><button class="fs-close" id="fs-close">Close ✕</button></div>
+          </div>
+          <div class="fs-body">
+            <div class="fs-main"><canvas id="fs-canvas" class="fs-canvas"></canvas><div class="scanline"></div><div id="fs-ai-boxes"></div></div>
+            <div class="fs-sb">
+              <div class="fs-slbl">Node Info</div>
+              <div class="fs-r"><span class="fs-l">Node ID</span><span class="fs-v" id="fs-id">N-047</span></div>
+              <div class="fs-r"><span class="fs-l">Location</span><span class="fs-v" id="fs-loc">Boring Road</span></div>
+              <div class="fs-r"><span class="fs-l">Camera</span><span class="fs-v" id="fs-type">Analog+Enc</span></div>
+              <div class="fs-r"><span class="fs-l">Resolution</span><span class="fs-v t">1080p · 25fps</span></div>
+              <div class="fs-r"><span class="fs-l">Storage</span><span class="fs-v g">On-pole · 72hr SSD</span></div>
+              <div class="fs-r"><span class="fs-l">Encryption</span><span class="fs-v t">AES-256</span></div>
+              <div class="fs-div"></div>
+              <div class="fs-slbl">AI Detection</div>
+              <div class="fs-r"><span class="fs-l">Status</span><span class="fs-v r" id="fs-ai-st">Loitering · 94%</span></div>
+              <div class="fs-r"><span class="fs-l">Persons</span><span class="fs-v a" id="fs-persons">3</span></div>
+              <div class="fs-r"><span class="fs-l">Dwell time</span><span class="fs-v r" id="fs-dwell">4m 12s</span></div>
+              <div class="fs-r"><span class="fs-l">Data sent</span><span class="fs-v g">187 bytes</span></div>
+              <div class="fs-div"></div>
+              <div class="fs-slbl">Actions</div>
+              <button class="fs-act" id="fs-lock">Lock clip as evidence</button>
+              <button class="fs-act" id="fs-dispatch">Dispatch officer</button>
+              <button class="fs-act" id="fs-diag">Run diagnostics</button>
+              <button class="fs-act danger" id="fs-flag">Flag for review</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CITIZEN TAB -->
+    <div class="tab-panel" id="tab-cit">
+      <div class="cit-outer">
+
+        <!-- LEFT: PHONE -->
+        <div class="cit-phone-col">
+          <div class="phone">
+            <div class="notch"><div class="nbar"></div></div>
+            <div class="a-hdr">
+              <div style="display:flex;align-items:center;justify-content:space-between">
+                <div><div class="a-logo">Safe<b>Grid</b></div><div class="a-sub">Your city safety companion · Patna</div></div>
+                <div style="background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.3);border-radius:12px;padding:3px 8px;font-size:8px;color:var(--red);font-weight:700">3 ALERTS</div>
+              </div>
+              <!-- Phone nav tabs -->
+              <div class="ph-nav">
+                <button class="ph-tab on" id="pht-home">Home</button>
+                <button class="ph-tab" id="pht-route">Safe Route</button>
+                <button class="ph-tab" id="pht-comm">Community</button>
+              </div>
+            </div>
+            <div class="a-body" id="ph-body">
+              <!-- HOME SCREEN -->
+              <div id="ph-home">
+                <button class="panic-btn" id="btn-panic">🆘 PANIC — Send SOS Now</button>
+                <div class="a-lbl">Neighbourhood Safety</div>
+                <div class="zc" data-msg="Boring Road: 3 alerts active · Avoid after 10PM · Police en route"><div class="zrd" style="background:var(--red)"></div><div><div class="zn">Boring Road Market</div><div class="zd">3 alerts · Avoid after 10PM</div></div><span class="zs" style="color:var(--red)">HIGH</span></div>
+                <div class="zc" data-msg="Patna Junction: Crowd spike at bus stand · 12 persons detected"><div class="zrd" style="background:var(--red)"></div><div><div class="zn">Patna Junction Area</div><div class="zd">Crowd spike · 22:35</div></div><span class="zs" style="color:var(--red)">HIGH</span></div>
+                <div class="zc" data-msg="Rajendra Nagar: Moderate activity · stay on main roads only"><div class="zrd" style="background:var(--amber)"></div><div><div class="zn">Rajendra Nagar Ext.</div><div class="zd">Moderate activity</div></div><span class="zs" style="color:var(--amber)">MED</span></div>
+                <div class="zc" data-msg="Patliputra Colony: Safe zone · 14 active SafeGrid nodes monitoring"><div class="zrd" style="background:var(--green)"></div><div><div class="zn">Patliputra Colony</div><div class="zd">Safe zone · 14 nodes</div></div><span class="zs" style="color:var(--green)">SAFE</span></div>
+                <div class="a-lbl" style="margin-top:8px">Recent Community Alerts</div>
+                <div class="rc ca-item"><div style="display:flex;justify-content:space-between"><span class="rrt">⚠️ Suspicious person</span><span class="rrtm">22:31</span></div><div class="rrl">Boring Road · 47 users notified in 500m</div></div>
+                <div class="rc ca-item"><div style="display:flex;justify-content:space-between"><span class="rrt">🚨 Harassment reported</span><span class="rrtm">22:05</span></div><div class="rrl">Patna Junction lane 3 · 23 users notified in 300m</div></div>
+                <div class="rc ca-item"><div style="display:flex;justify-content:space-between"><span class="rrt">💡 Unsafe lighting</span><span class="rrtm">21:42</span></div><div class="rrl">Kankarbagh road · Municipal flagged</div></div>
+              </div>
+              <!-- SAFE ROUTE SCREEN -->
+              <div id="ph-route" style="display:none">
+                <div class="a-lbl">Safe Route Planner</div>
+                <div class="route-note">Routes scored by SafeGrid node coverage, lighting, and real-time crime data</div>
+                <div class="inp-row">
+                  <div class="inp-icon">📍</div>
+                  <select class="ph-sel" id="rt-from">
+                    <option value="">From: Select location</option>
+                    <option value="hazratganj">Boring Road Market</option>
+                    <option value="junction">Patna Junction Area</option>
+                    <option value="rajendra">Rajendra Nagar Ext.</option>
+                    <option value="aliganj">Bailey Road Chowk</option>
+                    <option value="chowk">Chowk Market</option>
+                    <option value="vikas">Kankarbagh</option>
+                  </select>
+                </div>
+                <div class="inp-row">
+                  <div class="inp-icon">🏁</div>
+                  <select class="ph-sel" id="rt-to">
+                    <option value="">To: Select destination</option>
+                    <option value="hazratganj">Boring Road Market</option>
+                    <option value="junction">Patna Junction Area</option>
+                    <option value="rajendra">Rajendra Nagar Ext.</option>
+                    <option value="aliganj">Bailey Road Chowk</option>
+                    <option value="chowk">Chowk Market</option>
+                    <option value="indira">Patliputra Colony</option>
+                  </select>
+                </div>
+                <div style="display:flex;gap:5px;margin-bottom:10px">
+                  <button class="rt-pref on" id="rtp-safe" data-pref="safe">🛡️ Safest</button>
+                  <button class="rt-pref" id="rtp-fast" data-pref="fast">⚡ Fastest</button>
+                  <button class="rt-pref" id="rtp-lit" data-pref="lit">💡 Well-lit</button>
+                </div>
+                <button class="a-srbtn" id="btn-find-route" style="margin-bottom:8px">Find Route</button>
+                <div id="route-result" style="display:none">
+                  <div class="rt-map-box" id="rt-map-box">
+                    <canvas id="rt-canvas" style="width:100%;height:100%;display:block"></canvas>
+                  </div>
+                  <div class="rt-cards" id="rt-cards"></div>
+                </div>
+              </div>
+              <!-- COMMUNITY SCREEN -->
+              <div id="ph-comm" style="display:none">
+                <div class="a-lbl">Community Alert Network</div>
+                <div class="route-note">Send an alert to all SafeGrid users within your chosen radius. Anonymous. Verified by AI + nearest node.</div>
+                <div class="comm-send-box" id="comm-send-box">
+                  <div class="a-lbl" style="margin-bottom:6px">Report an incident</div>
+                  <div class="inc-types" id="inc-types">
+                    <button class="inc-btn on" data-type="Suspicious person">👤 Suspicious</button>
+                    <button class="inc-btn" data-type="Harassment">🚨 Harassment</button>
+                    <button class="inc-btn" data-type="Unsafe area">⚠️ Unsafe area</button>
+                    <button class="inc-btn" data-type="Street crime">🔪 Street crime</button>
+                    <button class="inc-btn" data-type="Lighting issue">💡 Dark street</button>
+                    <button class="inc-btn" data-type="Stalking">👁️ Stalking</button>
+                  </div>
+                  <div class="a-lbl" style="margin-top:8px;margin-bottom:4px">Alert radius</div>
+                  <div class="radius-row" id="radius-row">
+                    <button class="rad-btn on" data-r="200">200m</button>
+                    <button class="rad-btn" data-r="500">500m</button>
+                    <button class="rad-btn" data-r="1000">1 km</button>
+                    <button class="rad-btn" data-r="2000">2 km</button>
+                  </div>
+                  <div class="reach-est" id="reach-est">📡 Estimated reach: <b>12 users</b> in 200m</div>
+                  <button class="comm-send-btn" id="btn-comm-send">📢 Send Community Alert</button>
+                </div>
+                <div class="a-lbl" style="margin-top:10px">Live Community Feed</div>
+                <div id="comm-feed"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: FEATURE EXPLAINER CARDS -->
+        <div class="cit-info-col">
+          <div class="feat-card" id="fc-route">
+            <div class="fc-icon">🛡️</div>
+            <div class="fc-title">Safe Route Planner</div>
+            <div class="fc-desc">Every route is scored in real-time using SafeGrid node coverage density, active street lighting status, and live crime alerts. The app offers three modes:</div>
+            <div class="fc-chips">
+              <span class="fc-chip green">🛡️ Safest — maximises camera coverage & lit streets</span>
+              <span class="fc-chip amber">⚡ Fastest — shortest path, crime-weighted</span>
+              <span class="fc-chip blue">💡 Well-lit — prioritises streets with active LEDs</span>
+            </div>
+            <div class="fc-stats-row">
+              <div class="fc-stat"><div class="fc-sn">94</div><div class="fc-sl">Active nodes on routes</div></div>
+              <div class="fc-stat"><div class="fc-sn" style="color:var(--green)">↓31%</div><div class="fc-sl">Crime on monitored paths</div></div>
+              <div class="fc-stat"><div class="fc-sn" style="color:var(--amber)">2</div><div class="fc-sl">High-risk zones avoided</div></div>
+            </div>
+            <div class="fc-note">Routes update every 90 seconds. High-risk segments are shown in red. SafeGrid nodes along the route are visible on the map.</div>
+          </div>
+          <div class="feat-card" id="fc-comm">
+            <div class="fc-icon">📡</div>
+            <div class="fc-title">Community Alert Network</div>
+            <div class="fc-desc">Any user can broadcast a safety alert to all SafeGrid app users within a chosen radius — 200m to 2km. Alerts are anonymous, AI-verified against nearest node data, and reach users as push notifications within 3 seconds.</div>
+            <div class="fc-chips">
+              <span class="fc-chip red">🚨 Harassment · Street crime · Stalking</span>
+              <span class="fc-chip amber">⚠️ Suspicious person · Unsafe area</span>
+              <span class="fc-chip blue">💡 Lighting issues · Infrastructure</span>
+            </div>
+            <div class="fc-stats-row">
+              <div class="fc-stat"><div class="fc-sn" style="color:var(--teal2)">3s</div><div class="fc-sl">Alert delivery time</div></div>
+              <div class="fc-stat"><div class="fc-sn">2km</div><div class="fc-sl">Max broadcast radius</div></div>
+              <div class="fc-stat"><div class="fc-sn" style="color:var(--green)">AI</div><div class="fc-sl">Node-verified alerts</div></div>
+            </div>
+            <div class="fc-note">Alerts are cross-verified with the nearest SafeGrid node's AI feed. Spam alerts are suppressed automatically. Police are notified for HIGH severity incidents.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- CAMERA HEALTH OVERLAY — inside tab-body so it covers the full dashboard area -->
+    <div class="cc-ov" id="cc-ov">
+      <div class="cc-h">
+        <div><div class="cc-title">Camera Health — 100 Nodes · Patna Ward 12</div><div class="cc-sub">Last scan: 22:40 IST · Auto-scan every 15 min · Edge AI heartbeat active</div></div>
+        <button class="cc-cls" id="cc-cls">✕ Close</button>
+      </div>
+      <div class="cc-tb">
+        <button class="ccf on" id="ccf-all">All (100)</button>
+        <button class="ccf" id="ccf-ok" style="color:var(--green)">Working (86)</button>
+        <button class="ccf" id="ccf-warn" style="color:var(--amber)">Degraded (11)</button>
+        <button class="ccf" id="ccf-fail" style="color:var(--red)">Failed (3)</button>
+        <input class="cc-srch" id="cc-srch" placeholder="Search node or location…" type="text"/>
+        <div class="cc-stats">
+          <span class="cc-st" style="color:var(--green)">86 OK</span>
+          <span class="cc-st" style="color:var(--amber)">11 WARN</span>
+          <span class="cc-st" style="color:var(--red)">3 FAIL</span>
+        </div>
+      </div>
+      <div class="cc-bdy"><div class="cc-tw"><table class="cc-tbl"><thead><tr><th>Node ID</th><th>Location</th><th>Status</th><th>Signal</th><th>Last Heartbeat</th><th>Uptime 7d</th><th>Issue</th><th></th></tr></thead><tbody id="cc-tbody"></tbody></table></div></div>
+    </div>
+  </div>
+
+  <div class="ticker">
+    <span class="tick-l">SAFEGRID LIVE</span>
+    <div class="tick-s"><span class="tick-t">N-047 ALERT: Loitering · Boring Road · 22:38 · 94% confidence  ·····  N-023: Crowd spike · Patna Junction · 89%  ·····  N-088 OFFLINE: Technician dispatched  ·····  DISPATCH: PCR-04 → Boring Road · ETA 3.8 min  ·····  86 cameras working · 11 degraded · 3 failed  ·····  Crime ↓21% in SafeGrid zones</span></div>
+  </div>
+</div>
+
+<!-- SIMULATE PANEL — outside .sg, fixed position -->
+<div class="sim-panel" id="sim-panel">
+  <div class="sim-t">⚡ SIMULATE EVENT</div>
+  <button class="sbtn" data-sim="loitering">🔴 Loitering detected</button>
+  <button class="sbtn" data-sim="panic">🆘 Panic button pressed</button>
+  <button class="sbtn" data-sim="crowd">👥 Crowd density spike</button>
+  <button class="sbtn" data-sim="fail">📵 Node goes offline</button>
+  <button class="sbtn" data-sim="dispatch">🚓 Dispatch officer</button>
+  <button class="sim-close" id="sim-close">Close</button>
+</div>
+
+<!-- DIAG MODAL -->
+<div class="modal-wrap" id="dg-modal">
+  <div class="modal-box">
+    <div class="modal-hdr"><span class="modal-ttl" id="dg-ttl">Diagnostics</span><button class="modal-x" id="dg-x">✕</button></div>
+    <div id="dg-content"></div>
+  </div>
+</div>
+
+<!-- FOOTAGE MODAL -->
+<div class="modal-wrap" id="ft-modal">
+  <div class="modal-box" style="width:310px">
+    <div class="modal-hdr"><span class="modal-ttl">Evidence Clip — Node N-047 · 22:38 IST</span><button class="modal-x" id="ft-x">✕</button></div>
+    <div class="ft-screen"><div class="ft-scan"></div><div class="ft-person"></div>
+      <div class="ft-ov"><div class="ft-top"><span class="ft-tag">LOITERING</span><span class="ft-ts">22:38:14 IST</span></div><div class="ft-bot">N-047 · AES-256 · On-pole only · Chain of custody: intact</div></div>
+    </div>
+    <div class="ft-meta">
+      <div class="ft-mi"><div class="ft-ml">Duration</div><div class="ft-mv">0:32 sec</div></div>
+      <div class="ft-mi"><div class="ft-ml">Confidence</div><div class="ft-mv" style="color:var(--teal2)">94%</div></div>
+      <div class="ft-mi"><div class="ft-ml">Access log</div><div class="ft-mv" style="color:var(--green)">Recorded</div></div>
+      <div class="ft-mi"><div class="ft-ml">Custody</div><div class="ft-mv" style="color:var(--green)">Intact</div></div>
+    </div>
+    <div class="ft-acts">
+      <button class="ft-act ft-lock" id="ft-lock">Lock as Evidence</button>
+      <button class="ft-act ft-disp" id="ft-disp">Dispatch Officer</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+var cameras=[
+  {id:'N-047',loc:'Boring Road Market',status:'alert',type:'Analog+Enc',persons:3,event:'Loitering',conf:94,dwell:'4m 12s',sig:71},
+  {id:'N-023',loc:'Patna Junction Area',status:'alert',type:'IP ONVIF',persons:12,event:'Crowd spike',conf:89,dwell:'1m 05s',sig:58},
+  {id:'N-061',loc:'Rajendra Nagar Ext.',status:'alert',type:'IP ONVIF',persons:2,event:'Movement',conf:76,dwell:'0m 48s',sig:63},
+  {id:'N-012',loc:'Kankarbagh Main Road',status:'ok',type:'IP ONVIF',persons:0,event:'Clear',conf:0,dwell:'—',sig:93},
+  {id:'N-005',loc:'Patna Junction Crossing',status:'ok',type:'IP ONVIF',persons:1,event:'Clear',conf:0,dwell:'—',sig:95},
+  {id:'N-009',loc:'Rajendra Nagar Park',status:'ok',type:'Analog+Enc',persons:0,event:'Clear',conf:0,dwell:'—',sig:79},
+  {id:'N-017',loc:'Bailey Road Chowk',status:'ok',type:'IP ONVIF',persons:4,event:'Clear',conf:0,dwell:'—',sig:90},
+  {id:'N-019',loc:'Chowk Market Gate',status:'ok',type:'IP ONVIF',persons:6,event:'Clear',conf:0,dwell:'—',sig:84},
+  {id:'N-088',loc:'Patliputra Colony Sec.3',status:'offline',type:'Analog+Enc',persons:0,event:'Offline',conf:0,dwell:'—',sig:0},
+  {id:'N-015',loc:'Patliputra Colony Gate',status:'offline',type:'Analog+Enc',persons:0,event:'Offline',conf:0,dwell:'—',sig:0},
+  {id:'N-020',loc:'Chowk Bus Stop',status:'offline',type:'IP ONVIF',persons:0,event:'Vandalism',conf:0,dwell:'—',sig:0},
+];
+
+var nodeData=[
+  {id:'N-001',loc:'Boring Road Market',status:'fail',sig:12,hb:'22:14',up:'34%',issue:'No heartbeat — camera offline 4h+',type:'Analog'},
+  {id:'N-002',loc:'Boring Road Market',status:'ok',sig:91,hb:'22:41',up:'99%',issue:'—',type:'IP'},
+  {id:'N-003',loc:'Boring Road Market',status:'warn',sig:44,hb:'22:39',up:'81%',issue:'Weak 4G signal — intermittent frames',type:'Analog'},
+  {id:'N-005',loc:'Patna Junction Area',status:'ok',sig:95,hb:'22:41',up:'100%',issue:'—',type:'IP'},
+  {id:'N-006',loc:'Patna Junction Area',status:'warn',sig:38,hb:'22:37',up:'72%',issue:'Low signal — obstruction possible',type:'Analog'},
+  {id:'N-008',loc:'Patna Junction Area',status:'warn',sig:55,hb:'22:40',up:'88%',issue:'SSD 89% full — buffer at risk',type:'IP'},
+  {id:'N-010',loc:'Rajendra Nagar Ext.',status:'warn',sig:61,hb:'22:38',up:'83%',issue:'AI inference lag >500ms',type:'IP'},
+  {id:'N-013',loc:'Kankarbagh',status:'warn',sig:42,hb:'22:36',up:'76%',issue:'Power fluctuation detected',type:'Analog'},
+  {id:'N-015',loc:'Patliputra Colony',status:'fail',sig:0,hb:'18:31',up:'12%',issue:'Camera hardware failure',type:'Analog'},
+  {id:'N-018',loc:'Bailey Road',status:'warn',sig:48,hb:'22:38',up:'79%',issue:'Lens obstruction — low contrast',type:'Analog'},
+  {id:'N-020',loc:'Chowk Market',status:'fail',sig:0,hb:'20:15',up:'0%',issue:'Vandalism — tamper detected',type:'IP'},
+  {id:'N-023',loc:'Patna Junction Area',status:'warn',sig:58,hb:'22:40',up:'85%',issue:'Alert mode active',type:'IP'},
+  {id:'N-047',loc:'Boring Road Market',status:'warn',sig:71,hb:'22:41',up:'92%',issue:'Alert mode — loitering active',type:'Analog'},
+  {id:'N-061',loc:'Rajendra Nagar Ext.',status:'warn',sig:63,hb:'22:40',up:'88%',issue:'Movement anomaly flagged',type:'IP'},
+  {id:'N-088',loc:'Patliputra Colony',status:'fail',sig:0,hb:'22:14',up:'56%',issue:'Node offline — maintenance sent',type:'Analog'},
+];
+for(var i=4;i<=100;i++){
+  var skip=[1,2,3,5,6,8,10,13,15,18,20,23,47,61,88];
+  if(skip.indexOf(i)<0) nodeData.push({id:'N-'+String(i).padStart(3,'0'),loc:['Boring Road','Kankarbagh','Rajendra Nagar','Bailey Road','Chowk','Patliputra Colony'][i%6],status:'ok',sig:70+i%28,hb:'22:41',up:'97%',issue:'—',type:i%2===0?'IP':'Analog'});
+}
+
+var canvasTimers={},fsTimer=null,ccFilter='all',ccSearch='',currentLayout=4,camFilter='all',selectedCam=null;
+
+function toast(msg){
+  var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('show');},3000);
+}
+
+// TAB SWITCHING
+function switchTab(tab){
+  ['dash','cctv','cit'].forEach(function(t){document.getElementById('tab-'+t).classList.remove('on');document.getElementById('btn-'+t).classList.remove('on');});
+  document.getElementById('tab-'+tab).classList.add('on');document.getElementById('btn-'+tab).classList.add('on');
+  if(tab==='cctv') buildCCTV();
+}
+document.getElementById('btn-dash').addEventListener('click',function(){switchTab('dash');});
+document.getElementById('btn-cctv').addEventListener('click',function(){switchTab('cctv');});
+document.getElementById('btn-cit').addEventListener('click',function(){switchTab('cit');});
+document.getElementById('btn-goto-cctv').addEventListener('click',function(){switchTab('cctv');toast('Switching to Live CCTV View...');});
+
+// SIMULATE EVENT
+document.getElementById('btn-sim').addEventListener('click',function(){
+  var p=document.getElementById('sim-panel');
+  p.style.display=p.style.display==='block'?'none':'block';
+});
+document.getElementById('sim-close').addEventListener('click',function(){document.getElementById('sim-panel').style.display='none';});
+
+var simMsgs={loitering:'🔴 NEW ALERT: Loitering · N-031 · Chowk Market · 87% confidence',panic:'🆘 PANIC SOS: N-055 · Bailey Road · PCR-06 dispatched · ETA 4.1 min',crowd:'👥 CROWD SPIKE: N-074 · Rajendra Nagar · 18 persons detected',fail:'📵 NODE OFFLINE: N-019 · Chowk Gate · Technician alerted',dispatch:'🚓 DISPATCH: PCR-04 → Boring Road · ETA 3.8 min'};
+document.querySelectorAll('.sbtn').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    var sim=this.dataset.sim;
+    document.getElementById('sim-panel').style.display='none';
+    toast(simMsgs[sim]);
+    if(sim==='fail'){
+      document.getElementById('s-off').textContent='4';document.getElementById('s-active').textContent='93';
+      setTimeout(function(){document.getElementById('s-off').textContent='3';document.getElementById('s-active').textContent='94';toast('✅ N-019 restored — back online');},4500);
+    } else if(sim!=='dispatch'){
+      var cur=parseInt(document.getElementById('s-alert').textContent)||3;
+      document.getElementById('s-alert').textContent=cur+1;
+      var list=document.getElementById('alist');
+      var ni=document.createElement('div');ni.className='ai';
+      ni.innerHTML='<div class="adot h"></div><div><div class="at" style="color:var(--teal2)">NEW · '+sim+'</div><div class="am">Just now</div><div class="ac">Live simulation</div></div>';
+      list.insertBefore(ni,list.firstChild);
+      setTimeout(function(){if(ni.parentNode)ni.parentNode.removeChild(ni);document.getElementById('s-alert').textContent=cur;},5000);
+    }
+  });
+});
+
+// NODE PANEL
+function updateNode(id,sev,ev,loc,time,conf,crowd){
+  document.getElementById('nd-id').textContent=id;document.getElementById('nd-loc').textContent=loc;
+  document.getElementById('nd-ev').textContent=ev;document.getElementById('nd-conf').textContent=conf;
+  document.getElementById('nd-time').textContent=time+' IST';document.getElementById('nd-crowd').textContent=crowd+' persons';
+  var b=document.getElementById('nd-badge');
+  if(sev==='h'){b.textContent='ALERT';b.className='nbadge nb-a';}
+  else if(sev==='m'){b.textContent='WARNING';b.className='nbadge nb-w';}
+  else if(sev==='l'){b.textContent='RESOLVED';b.className='nbadge nb-ok';}
+  else{b.textContent='OFFLINE';b.className='nbadge';b.style.cssText='background:rgba(148,163,184,.2);color:var(--g1)';}
+}
+document.querySelectorAll('.ai').forEach(function(el){
+  el.addEventListener('click',function(){
+    document.querySelectorAll('.ai').forEach(function(a){a.classList.remove('on')});
+    el.classList.add('on');updateNode(el.dataset.id,el.dataset.sev,el.dataset.ev,el.dataset.loc,el.dataset.time,el.dataset.conf,el.dataset.crowd);
+    toast('Node '+el.dataset.id+' selected');
+  });
+});
+var mapNd={'node-047':['N-047','h','Loitering detected','Boring Road Market','22:38','94%','3'],'node-023':['N-023','h','Crowd spike','Patna Junction Area','22:35','89%','12'],'node-061':['N-061','m','Unusual movement','Rajendra Nagar Ext.','22:31','76%','2']};
+Object.keys(mapNd).forEach(function(id){
+  var el=document.getElementById(id);
+  if(el) el.addEventListener('click',function(){var d=mapNd[id];updateNode(d[0],d[1],d[2],d[3],d[4],d[5],d[6]);toast('Node '+d[0]+' selected');});
+});
+
+// MAP LAYERS
+['mbtn-nodes','mbtn-heat','mbtn-patrol'].forEach(function(id){
+  document.getElementById(id).addEventListener('click',function(){
+    document.querySelectorAll('.mbtn').forEach(function(b){b.classList.remove('on')});this.classList.add('on');
+    var mode=id.replace('mbtn-','');
+    document.getElementById('layer-heat').style.opacity='0';document.getElementById('layer-patrol').style.opacity='0';document.getElementById('layer-nodes').style.opacity='1';
+    if(mode==='heat'){document.getElementById('layer-heat').style.opacity='1';document.getElementById('layer-nodes').style.opacity='.2';}
+    if(mode==='patrol') document.getElementById('layer-patrol').style.opacity='1';
+    toast({nodes:'Node view active — 94 active, 3 alert',heat:'Heatmap active — red zones = high crime',patrol:'AI patrol route active — PCR-04 live'}[mode]);
+  });
+});
+
+// FOOTAGE
+document.getElementById('btn-footage').addEventListener('click',function(){document.getElementById('ft-modal').classList.add('open');});
+document.getElementById('ft-x').addEventListener('click',function(){document.getElementById('ft-modal').classList.remove('open');});
+document.getElementById('ft-modal').addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');});
+document.getElementById('ft-lock').addEventListener('click',function(){toast('🔒 Clip locked · Case #PAT-2241 · Chain of custody recorded');document.getElementById('ft-modal').classList.remove('open');});
+document.getElementById('ft-disp').addEventListener('click',function(){toast('🚓 PCR-04 dispatched · ETA 3.8 min');document.getElementById('ft-modal').classList.remove('open');});
+
+// CAMERA HEALTH
+document.getElementById('btn-health').addEventListener('click',function(){openHealth('');});
+document.getElementById('btn-health-node').addEventListener('click',function(){
+  var nid=document.getElementById('nd-id').textContent;openHealth(nid);
+  var nd=nodeData.find(function(x){return x.id===nid;});
+  if(nd&&nd.status!=='ok') setTimeout(function(){openDiag(nd);},200);
+});
+function openHealth(pre){
+  document.getElementById('cc-ov').classList.add('open');
+  document.getElementById('cc-srch').value=pre||'';ccSearch=(pre||'').toLowerCase();
+  buildHealthTable();
+}
+document.getElementById('cc-cls').addEventListener('click',function(){document.getElementById('cc-ov').classList.remove('open');});
+document.getElementById('dg-x').addEventListener('click',function(){document.getElementById('dg-modal').classList.remove('open');});
+document.getElementById('dg-modal').addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');});
+
+['ccf-all','ccf-ok','ccf-warn','ccf-fail'].forEach(function(id){
+  document.getElementById(id).addEventListener('click',function(){
+    document.querySelectorAll('.ccf').forEach(function(f){f.classList.remove('on')});this.classList.add('on');
+    ccFilter={'ccf-all':'all','ccf-ok':'ok','ccf-warn':'warn','ccf-fail':'fail'}[id];buildHealthTable();
+  });
+});
+document.getElementById('cc-srch').addEventListener('input',function(){ccSearch=this.value.toLowerCase();buildHealthTable();});
+
+function sigBar(v){var c=v>70?'var(--green)':v>40?'var(--amber)':'var(--red)';return '<div class="bwrap"><div class="bfill" style="width:'+v+'%;background:'+c+'"></div></div><span style="font-size:9px;color:#fff;vertical-align:middle">'+v+'%</span>';}
+function stHtml(s){
+  if(s==='ok') return '<span class="sdot s-ok"></span><span class="st-ok">Working</span>';
+  if(s==='warn') return '<span class="sdot s-warn"></span><span class="st-warn">Degraded</span>';
+  return '<span class="sdot s-fail"></span><span class="st-fail">Failed</span>';
+}
+function buildHealthTable(){
+  var tbody=document.getElementById('cc-tbody');tbody.innerHTML='';
+  nodeData.forEach(function(n){
+    if(ccFilter!=='all'&&n.status!==ccFilter)return;
+    if(ccSearch&&n.id.toLowerCase().indexOf(ccSearch)<0&&n.loc.toLowerCase().indexOf(ccSearch)<0)return;
+    var tr=document.createElement('tr');
+    tr.innerHTML='<td style="color:#fff;font-weight:600;font-family:monospace">'+n.id+'</td><td style="color:var(--g1)">'+n.loc+'</td><td>'+stHtml(n.status)+'</td><td>'+sigBar(n.sig)+'</td><td style="color:var(--g1)">'+n.hb+' IST</td><td style="font-weight:700;color:'+(parseInt(n.up)>90?'var(--green)':parseInt(n.up)>70?'var(--amber)':'var(--red)')+'">'+n.up+'</td><td style="color:'+(n.issue==='—'?'var(--g2)':n.status==='fail'?'var(--red)':'var(--amber)')+'">'+n.issue+'</td><td><button class="db" data-nid="'+n.id+'">'+(n.status==='ok'?'Ping':'Diagnose')+'</button></td>';
+    tbody.appendChild(tr);
+  });
+  tbody.querySelectorAll('.db').forEach(function(b){
+    b.addEventListener('click',function(){
+      var nid=this.dataset.nid;var nd=nodeData.find(function(x){return x.id===nid;});
+      if(!nd)return;
+      if(nd.status==='ok'){toast('✅ Ping '+nid+' — 187ms response · All systems nominal');return;}
+      openDiag(nd);
+    });
+  });
+}
+
+function openDiag(n){
+  document.getElementById('dg-ttl').textContent='Diagnostics — '+n.id+' · '+n.loc;
+  var fail=n.status==='fail';
+  var pings=fail?
+    '<div class="pr-row"><div class="pr-dot pr-fail"></div><span class="pr-l">AI heartbeat</span><span class="pr-v" style="color:var(--red)">TIMEOUT</span></div><div class="pr-row"><div class="pr-dot pr-fail"></div><span class="pr-l">Camera feed</span><span class="pr-v" style="color:var(--red)">NO SIGNAL</span></div><div class="pr-row"><div class="pr-dot pr-fail"></div><span class="pr-l">4G uplink</span><span class="pr-v" style="color:var(--red)">UNREACHABLE</span></div>':
+    '<div class="pr-row"><div class="pr-dot pr-ok"></div><span class="pr-l">AI heartbeat</span><span class="pr-v">Active · 187ms</span></div><div class="pr-row"><div class="pr-dot '+(n.sig>50?'pr-ok':'pr-warn')+'"></div><span class="pr-l">Camera feed</span><span class="pr-v">'+(n.sig>50?'Streaming OK':'Degraded stream')+'</span></div><div class="pr-row"><div class="pr-dot pr-ok"></div><span class="pr-l">4G uplink</span><span class="pr-v">'+n.sig+'% signal</span></div>';
+  var tl='';for(var i=0;i<28;i++)tl+='<div class="tld" style="background:'+(i<20?'var(--green)':i<24?'var(--amber)':'var(--red)')+'"></div>';
+  var acts=fail?'<button class="act-btn act-a" id="da1">📱 SMS Technician</button><button class="act-btn act-r" id="da2">🚩 Flag Replacement</button>':'<button class="act-btn act-t" id="da1">🔔 Alert Technician</button><button class="act-btn act-a" id="da2">📅 Schedule Inspection</button>';
+  document.getElementById('dg-content').innerHTML=
+    '<div class="dg-sec"><div class="dg-st">Live Connectivity</div>'+pings+'</div>'+
+    '<div class="dg-sec"><div class="dg-st">Hardware Readings</div>'+
+    '<div class="dg-r"><span class="dg-l">Camera type</span><span class="dg-v">'+n.type+'</span></div>'+
+    '<div class="dg-r"><span class="dg-l">Signal strength</span><div class="dg-bar"><div class="dg-bf" style="width:'+n.sig+'%;background:'+(n.sig>70?'var(--green)':n.sig>40?'var(--amber)':'var(--red)')+'"></div></div></div>'+
+    '<div class="dg-r"><span class="dg-l">7-day uptime</span><span class="dg-v" style="color:'+(parseInt(n.up)>90?'var(--green)':parseInt(n.up)>70?'var(--amber)':'var(--red)')+'">'+n.up+'</span></div>'+
+    '<div class="dg-r"><span class="dg-l">Last heartbeat</span><span class="dg-v">'+n.hb+' IST</span></div></div>'+
+    '<div class="dg-sec"><div class="dg-st">7-Day Uptime Timeline</div><div class="tl">'+tl+'</div><div style="display:flex;justify-content:space-between;margin-top:4px"><span style="font-size:8px;color:var(--g2)">7 days ago</span><span style="font-size:8px;color:var(--g2)">Today</span></div></div>'+
+    '<div class="dg-sec"><div class="dg-st">Detected Issue</div><div class="iss-box" style="color:'+(fail?'var(--red)':'var(--amber)')+'">'+n.issue+'</div></div>'+
+    '<div class="act-row">'+acts+'</div>';
+  document.getElementById('dg-modal').classList.add('open');
+  setTimeout(function(){
+    var d1=document.getElementById('da1'),d2=document.getElementById('da2');
+    if(d1) d1.addEventListener('click',function(){document.getElementById('dg-modal').classList.remove('open');toast(fail?'📱 SMS sent · Technician ETA 45 min':'🔔 Technician alerted · Scheduled for tomorrow 9AM');});
+    if(d2) d2.addEventListener('click',function(){document.getElementById('dg-modal').classList.remove('open');toast('🚩 '+n.id+' flagged · Case #MNT-'+Math.floor(Math.random()*9000+1000));});
+  },50);
+}
+
+// CITIZEN — phone tabs
+function showPhScreen(id){
+  ['ph-home','ph-route','ph-comm'].forEach(function(s){document.getElementById(s).style.display='none';});
+  document.getElementById(id).style.display='block';
+}
+document.getElementById('pht-home').addEventListener('click',function(){
+  document.querySelectorAll('.ph-tab').forEach(function(t){t.classList.remove('on')});this.classList.add('on');showPhScreen('ph-home');
+});
+document.getElementById('pht-route').addEventListener('click',function(){
+  document.querySelectorAll('.ph-tab').forEach(function(t){t.classList.remove('on')});this.classList.add('on');showPhScreen('ph-route');
+});
+document.getElementById('pht-comm').addEventListener('click',function(){
+  document.querySelectorAll('.ph-tab').forEach(function(t){t.classList.remove('on')});this.classList.add('on');showPhScreen('ph-comm');buildCommFeed();
+});
+
+// PANIC
+document.getElementById('btn-panic').addEventListener('click',function(){
+  toast('🆘 SOS SENT — Nearest PCR unit: 4.2 min · GPS shared');
+  this.textContent='SOS SENT — Help in 4.2 min';this.style.background='#991B1B';this.style.animation='none';
+  var s=this;setTimeout(function(){s.textContent='🆘 PANIC — Send SOS Now';s.style.background='var(--red)';s.style.animation='';},4500);
+});
+document.querySelectorAll('.zc').forEach(function(el){el.addEventListener('click',function(){toast('ℹ️ '+this.dataset.msg);});});
+
+// SAFE ROUTE
+var routePref='safe';
+document.querySelectorAll('.rt-pref').forEach(function(b){
+  b.addEventListener('click',function(){document.querySelectorAll('.rt-pref').forEach(function(x){x.classList.remove('on')});this.classList.add('on');routePref=this.dataset.pref;});
+});
+var routeData={
+  'hazratganj-rajendra':{routes:[
+    {name:'Via Fraser Road',seg:[{c:'var(--green)',w:3},{c:'var(--green)',w:2},{c:'var(--amber)',w:1}],time:'14 min',dist:'2.1 km',nodes:8,risk:'Low',score:92,badge:'SAFEST',badgeCls:'rtb-safe'},
+    {name:'Via Ashok Rajpath',seg:[{c:'var(--amber)',w:2},{c:'var(--green)',w:2},{c:'var(--green)',w:1}],time:'11 min',dist:'1.8 km',nodes:5,risk:'Med',score:74,badge:'FASTEST',badgeCls:'rtb-fast'},
+    {name:'Via Boring Road Crossing',seg:[{c:'var(--red)',w:2},{c:'var(--amber)',w:2},{c:'var(--green)',w:1}],time:'18 min',dist:'2.6 km',nodes:3,risk:'High',score:48,badge:'RISKY',badgeCls:'rtb-risk'},
+  ]},
+  'junction-indira':{routes:[
+    {name:'Via Gandhi Maidan Connector',seg:[{c:'var(--green)',w:2},{c:'var(--green)',w:2},{c:'var(--green)',w:2}],time:'19 min',dist:'3.2 km',nodes:11,risk:'Low',score:96,badge:'SAFEST',badgeCls:'rtb-safe'},
+    {name:'Via Bailey Road Bypass',seg:[{c:'var(--green)',w:2},{c:'var(--amber)',w:1},{c:'var(--green)',w:2}],time:'15 min',dist:'2.9 km',nodes:8,risk:'Low',score:84,badge:'FASTEST',badgeCls:'rtb-fast'},
+    {name:'Via Patna Junction Lane 3',seg:[{c:'var(--red)',w:3},{c:'var(--amber)',w:1},{c:'var(--amber)',w:1}],time:'22 min',dist:'3.8 km',nodes:2,risk:'High',score:31,badge:'RISKY',badgeCls:'rtb-risk'},
+  ]},
+  default:{routes:[
+    {name:'Route A — Well-lit path',seg:[{c:'var(--green)',w:3},{c:'var(--green)',w:2},{c:'var(--green)',w:1}],time:'12 min',dist:'1.6 km',nodes:7,risk:'Low',score:90,badge:'SAFEST',badgeCls:'rtb-safe'},
+    {name:'Route B — Direct path',seg:[{c:'var(--green)',w:2},{c:'var(--amber)',w:2},{c:'var(--green)',w:1}],time:'9 min',dist:'1.4 km',nodes:5,risk:'Med',score:71,badge:'FASTEST',badgeCls:'rtb-fast'},
+    {name:'Route C — Avoid',seg:[{c:'var(--amber)',w:2},{c:'var(--red)',w:2},{c:'var(--amber)',w:1}],time:'16 min',dist:'2.2 km',nodes:2,risk:'High',score:42,badge:'RISKY',badgeCls:'rtb-risk'},
+  ]}
+};
+function hexToRgb(hex){var r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);return r+','+g+','+b;}
+function drawRouteMap(canvas,routes,pref){
+  var W=canvas.offsetWidth,H=canvas.offsetHeight;canvas.width=W;canvas.height=H;
+  if(!W||!H)return;
+  var ctx=canvas.getContext('2d');
+  ctx.fillStyle='#EEF2F7';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='#CBD5E1';ctx.lineWidth=1;
+  for(var gx=0;gx<W;gx+=18){ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx,H);ctx.stroke();}
+  for(var gy=0;gy<H;gy+=18){ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(W,gy);ctx.stroke();}
+  var paths=[
+    [{x:.1,y:.5},{x:.3,y:.28},{x:.65,y:.28},{x:.9,y:.5}],
+    [{x:.1,y:.5},{x:.35,y:.58},{x:.62,y:.58},{x:.9,y:.5}],
+    [{x:.1,y:.5},{x:.22,y:.75},{x:.58,y:.76},{x:.9,y:.5}],
+  ];
+  var colors=['#22C55E','#F59E0B','#EF4444'];
+  var chosen=pref==='fast'?1:0;
+  for(var r=2;r>=0;r--){
+    var p=paths[r];var isCh=(r===chosen);
+    ctx.beginPath();ctx.moveTo(p[0].x*W,p[0].y*H);
+    for(var pt=1;pt<p.length;pt++)ctx.lineTo(p[pt].x*W,p[pt].y*H);
+    ctx.strokeStyle=isCh?colors[r]:'rgba('+hexToRgb(colors[r])+',0.22)';
+    ctx.lineWidth=isCh?3:1.5;ctx.setLineDash(isCh?[]:[4,4]);ctx.stroke();ctx.setLineDash([]);
+  }
+  var np=paths[chosen];
+  for(var n2=0;n2<4;n2++){
+    var nx=np[n2].x*W,ny=np[n2].y*H;
+    ctx.fillStyle='rgba(20,184,166,.9)';ctx.beginPath();ctx.arc(nx,ny,4,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='rgba(20,184,166,.3)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(nx,ny,8,0,Math.PI*2);ctx.stroke();
+  }
+  ctx.fillStyle=colors[chosen];ctx.beginPath();ctx.arc(.1*W,.5*H,6,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='bold 8px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('A',.1*W,.5*H);
+  ctx.fillStyle=colors[chosen];ctx.beginPath();ctx.arc(.9*W,.5*H,6,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.fillText('B',.9*W,.5*H);
+  ctx.font='8px system-ui';ctx.textAlign='left';ctx.textBaseline='top';
+  [['#22C55E','Safest'],['#F59E0B','Fastest'],['#EF4444','Risky']].forEach(function(l,li){ctx.fillStyle=l[0];ctx.fillRect(6,6+li*13,8,3);ctx.fillStyle='rgba(255,255,255,.6)';ctx.fillText(l[1],18,3+li*13);});
+}
+document.getElementById('btn-find-route').addEventListener('click',function(){
+  var from=document.getElementById('rt-from').value,to=document.getElementById('rt-to').value;
+  if(!from||!to){toast('⚠️ Select both From and To locations');return;}
+  if(from===to){toast('⚠️ Origin and destination cannot be the same');return;}
+  var data=routeData[from+'-'+to]||routeData.default;
+  var res=document.getElementById('route-result');res.style.display='block';
+  var canvas=document.getElementById('rt-canvas');
+  setTimeout(function(){drawRouteMap(canvas,data.routes,routePref);},50);
+  var sorted=data.routes.slice().sort(function(a,b){return routePref==='fast'?(parseInt(a.time)>parseInt(b.time)?1:-1):b.score-a.score;});
+  var cards=document.getElementById('rt-cards');cards.innerHTML='';
+  sorted.forEach(function(r,i){
+    var div=document.createElement('div');div.className='rt-card'+(i===0?' best':'');
+    var segs=r.seg.map(function(s){return '<div class="rt-seg" style="background:'+s.c+';flex:'+s.w+'"></div>';}).join('');
+    div.innerHTML='<div class="rt-card-hdr"><span class="rt-card-name">'+r.name+'</span><span class="rt-badge '+r.badgeCls+'">'+r.badge+'</span></div>'+
+      '<div class="rt-segs">'+segs+'</div><div class="rt-meta">'+
+      '<span class="rt-mi">⏱ <b>'+r.time+'</b></span><span class="rt-mi">📏 <b>'+r.dist+'</b></span>'+
+      '<span class="rt-mi">📷 <b>'+r.nodes+' nodes</b></span>'+
+      '<span class="rt-mi" style="color:'+(r.risk==='Low'?'var(--green)':r.risk==='Med'?'var(--amber)':'var(--red)')+'"><b>'+r.risk+' risk</b></span></div>';
+    div.addEventListener('click',function(){toast('🗺️ '+r.name+' · '+r.time+' · Safety score: '+r.score+'/100');});
+    cards.appendChild(div);
+  });
+  toast('✅ Route found — '+(routePref==='fast'?'Fastest':'Safest')+' · '+sorted[0].nodes+' SafeGrid nodes on path');
+});
+
+// COMMUNITY ALERTS
+var communityFeed=[
+  {type:'⚠️ Suspicious person',loc:'Boring Road Market',time:'22:31',radius:500,reach:47,sev:'high'},
+  {type:'🚨 Harassment',loc:'Patna Junction Area',time:'22:05',radius:300,reach:23,sev:'high'},
+  {type:'💡 Unsafe lighting',loc:'Kankarbagh Road',time:'21:42',radius:200,reach:12,sev:'low'},
+  {type:'👁️ Stalking reported',loc:'Rajendra Nagar Ext.',time:'21:15',radius:500,reach:31,sev:'high'},
+];
+function buildCommFeed(){
+  var f=document.getElementById('comm-feed');f.innerHTML='';
+  communityFeed.forEach(function(e){
+    var div=document.createElement('div');div.className='cf-entry';
+    div.style.borderLeftColor=e.sev==='high'?'var(--red)':'var(--amber)';
+    div.innerHTML='<div class="cf-top"><span class="cf-type">'+e.type+'</span><span class="cf-time">'+e.time+' IST</span></div>'+
+      '<div class="cf-loc">📍 '+e.loc+'</div>'+
+      '<div class="cf-reach">📡 '+e.reach+' users notified within '+e.radius+'m</div>';
+    f.appendChild(div);
+  });
+}
+var selectedRadius=200,selectedType='Suspicious person';
+var reachMap={'200':12,'500':47,'1000':89,'2000':156};
+document.querySelectorAll('.inc-btn').forEach(function(b){
+  b.addEventListener('click',function(){document.querySelectorAll('.inc-btn').forEach(function(x){x.classList.remove('on')});this.classList.add('on');selectedType=this.dataset.type;});
+});
+document.querySelectorAll('.rad-btn').forEach(function(b){
+  b.addEventListener('click',function(){
+    document.querySelectorAll('.rad-btn').forEach(function(x){x.classList.remove('on')});this.classList.add('on');selectedRadius=this.dataset.r;
+    document.getElementById('reach-est').innerHTML='📡 Estimated reach: <b>'+reachMap[selectedRadius]+' users</b> in '+selectedRadius+'m';
+  });
+});
+document.getElementById('btn-comm-send').addEventListener('click',function(){
+  var reach=reachMap[selectedRadius]||12;
+  var now=new Date();var ts=('0'+now.getHours()).slice(-2)+':'+('0'+now.getMinutes()).slice(-2);
+  communityFeed.unshift({type:selectedType,loc:'Your location',time:ts,radius:parseInt(selectedRadius),reach:reach,sev:'high'});
+  toast('📢 Alert sent! '+reach+' users notified in '+selectedRadius+'m · AI-verified · Anonymous');
+  if(document.getElementById('ph-comm').style.display!=='none') buildCommFeed();
+  this.textContent='✅ Alert Sent!';this.style.background='var(--teal)';this.style.color='#fff';
+  var btn=this;setTimeout(function(){btn.textContent='📢 Send Community Alert';btn.style.background='var(--amber)';btn.style.color='#000';},3000);
+});
+
+// ── CCTV ──
+function drawFeed(canvas,cam,tick){
+  var ctx=canvas.getContext('2d');var W=canvas.width,H=canvas.height;if(!W||!H)return;
+  var t=tick*0.04;
+  ctx.fillStyle=cam.status==='alert'?'#0A1E10':'#08121E';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#0E2035';ctx.fillRect(0,H*0.5,W,H*0.5);
+  ctx.fillStyle='#091525';ctx.fillRect(W*0.3,0,W*0.4,H*0.55);
+  ctx.fillStyle='#0C1C30';for(var b=0;b<4;b++)ctx.fillRect(b*W*0.25,0,W*0.22,H*0.5);
+  [W*0.2,W*0.7].forEach(function(lx){ctx.strokeStyle='#1E3A5F';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(lx,H*0.1);ctx.lineTo(lx,H*0.5);ctx.stroke();ctx.fillStyle='rgba(245,158,11,0.6)';ctx.beginPath();ctx.arc(lx,H*0.08,2,0,Math.PI*2);ctx.fill();});
+  for(var p=0;p<Math.min(cam.persons,8);p++){
+    var px=(0.2+p*0.1+Math.sin(t*0.8+p*2)*0.03)*W,py=(0.55+Math.cos(t*0.5+p*1.3)*0.015)*H;
+    var ph=H*0.09,pw=ph*0.32;
+    ctx.fillStyle=cam.status==='alert'?'rgba(239,68,68,0.75)':'rgba(100,180,255,0.55)';
+    ctx.fillRect(px-pw/2,py-ph,pw,ph);ctx.beginPath();ctx.arc(px,py-ph-pw*0.5,pw*0.6,0,Math.PI*2);ctx.fill();
+    if(cam.status==='alert'){ctx.strokeStyle='rgba(239,68,68,0.5)';ctx.lineWidth=1;ctx.strokeRect(px-pw*0.9,py-ph-pw*1.5,pw*1.8,ph+pw*1.5);}
+  }
+  if(cam.status==='alert'){ctx.fillStyle='rgba(239,68,68,0.035)';ctx.fillRect(0,0,W,H);}
+}
+function startLoop(canvas,cam,key){
+  if(canvasTimers[key]) cancelAnimationFrame(canvasTimers[key]);
+  var tick=0;
+  (function loop(){tick++;
+    var r=canvas.parentElement?canvas.parentElement.getBoundingClientRect():null;
+    if(r&&r.width>0&&r.height>0){if(canvas.width!==Math.floor(r.width)||canvas.height!==Math.floor(r.height)){canvas.width=Math.floor(r.width);canvas.height=Math.floor(r.height);}}
+    drawFeed(canvas,cam,tick);canvasTimers[key]=requestAnimationFrame(loop);})();
+}
+function stopAll(){Object.keys(canvasTimers).forEach(function(k){cancelAnimationFrame(canvasTimers[k]);delete canvasTimers[k];});}
+
+function buildSidebar(){
+  var list=document.getElementById('cs-list');list.innerHTML='';
+  cameras.forEach(function(c,i){
+    var el=document.createElement('div');el.className='csi'+(selectedCam===i?' on':'');
+    var dc=c.status==='ok'?'ok':c.status==='alert'?'warn':'fail';
+    var badge=c.status==='alert'?'<span class="cbadge cb-alert">ALERT</span>':c.status==='offline'?'<span class="cbadge cb-off">OFFLINE</span>':'<span class="cbadge cb-ok">LIVE</span>';
+    el.innerHTML='<div class="csi-dot '+dc+'"></div><div style="flex:1;min-width:0"><div class="csi-name">'+c.id+'</div><div class="csi-loc">'+c.loc+'</div></div>'+badge;
+    el.addEventListener('click',(function(idx){return function(){selectedCam=idx;openFS(idx);buildSidebar();};})(i));
+    list.appendChild(el);
+  });
+}
+function makeCamCell(cam,idx){
+  var cell=document.createElement('div');cell.className='cam-cell'+(cam.status==='alert'?' alert-cell':'');
+  var screen=document.createElement('div');screen.className='cam-screen';
+  if(cam.status==='offline'){
+    screen.innerHTML='<div class="offline-screen"><div style="font-size:22px">📵</div><div class="offline-txt">No Signal</div></div>';
+  } else {
+    var canvas=document.createElement('canvas');canvas.className='cam-canvas';
+    screen.appendChild(canvas);
+    var now=new Date();var ts=('0'+now.getHours()).slice(-2)+':'+('0'+now.getMinutes()).slice(-2)+':'+('0'+now.getSeconds()).slice(-2);
+    var top=document.createElement('div');top.className='co-top';top.innerHTML='<span class="cam-id-l">'+cam.id+'</span><span class="cam-ts-l">'+ts+' IST</span>';
+    var bot=document.createElement('div');bot.className='co-bot';
+    var tc=cam.status==='alert'?'stag-alert':'stag-live',tt=cam.status==='alert'?cam.event+' '+cam.conf+'%':'LIVE';
+    bot.innerHTML='<span class="cam-loc-l">'+cam.loc+'</span><span class="cam-stag '+tc+'">'+tt+'</span>';
+    screen.appendChild(top);screen.appendChild(bot);
+    setTimeout(function(){startLoop(canvas,cam,'c'+idx);},80);
+  }
+  var foot=document.createElement('div');foot.className='cam-footer';
+  var dc=cam.status==='ok'?'var(--green)':cam.status==='alert'?'var(--amber)':'var(--red)';
+  foot.innerHTML='<div class="cf-l"><div class="cf-dot" style="background:'+dc+'"></div><span class="cf-txt">'+(cam.status==='ok'?'Live':cam.status==='alert'?'Alert':'Offline')+' · '+cam.sig+'%</span></div><div class="cf-btns">'+(cam.status!=='offline'?'<button class="cf-btn" data-idx="'+idx+'">Expand</button>':'')+(cam.status==='alert'?'<button class="cf-btn red" data-idx="'+idx+'" data-lock="1">Lock</button>':'')+'</div>';
+  cell.appendChild(screen);cell.appendChild(foot);
+  cell.addEventListener('click',function(e){if(e.target.classList.contains('cf-btn'))return;if(cam.status!=='offline')openFS(idx);});
+  foot.querySelectorAll('.cf-btn').forEach(function(btn){
+    btn.addEventListener('click',function(e){
+      e.stopPropagation();var c=cameras[parseInt(this.dataset.idx)];
+      if(this.dataset.lock) toast('🔒 Clip locked · '+c.id+' · Case #PAT-'+Math.floor(Math.random()*9000+1000));
+      else openFS(parseInt(this.dataset.idx));
+    });
+  });
+  return cell;
+}
+function buildCCTV(){
+  stopAll();buildSidebar();
+  var grid=document.getElementById('cam-grid');grid.innerHTML='';
+  var cams=(camFilter==='alert'?cameras.filter(function(c){return c.status==='alert';}):cameras.filter(function(c){return c.status!=='offline';})).slice(0,currentLayout);
+  cams.forEach(function(c){grid.appendChild(makeCamCell(c,cameras.indexOf(c)));});
+  document.getElementById('cv-info').textContent='Showing '+cams.length+' feeds · Click to expand';
+}
+document.getElementById('lb-4').addEventListener('click',function(){currentLayout=4;document.querySelectorAll('.lbtn').forEach(function(b){b.classList.remove('on')});this.classList.add('on');document.getElementById('cam-grid').className='cam-grid g4';buildCCTV();});
+document.getElementById('lb-6').addEventListener('click',function(){currentLayout=6;document.querySelectorAll('.lbtn').forEach(function(b){b.classList.remove('on')});this.classList.add('on');document.getElementById('cam-grid').className='cam-grid g6';buildCCTV();});
+document.getElementById('lb-9').addEventListener('click',function(){currentLayout=9;document.querySelectorAll('.lbtn').forEach(function(b){b.classList.remove('on')});this.classList.add('on');document.getElementById('cam-grid').className='cam-grid g9';buildCCTV();});
+document.getElementById('btn-alerts-only').addEventListener('click',function(){camFilter='alert';document.getElementById('btn-alerts-only').classList.add('on');document.getElementById('btn-all-cams').classList.remove('on');buildCCTV();toast('Showing alert cameras only');});
+document.getElementById('btn-all-cams').addEventListener('click',function(){camFilter='all';document.getElementById('btn-all-cams').classList.add('on');document.getElementById('btn-alerts-only').classList.remove('on');buildCCTV();toast('Showing all active cameras');});
+
+function openFS(idx){
+  selectedCam=idx;buildSidebar();var c=cameras[idx];
+  document.getElementById('fs-title').textContent=c.id+' · '+c.loc;
+  document.getElementById('fs-meta').textContent='Live · 1080p · AES-256 · On-pole · Signal: '+c.sig+'%';
+  document.getElementById('fs-id').textContent=c.id;document.getElementById('fs-loc').textContent=c.loc;document.getElementById('fs-type').textContent=c.type;
+  document.getElementById('fs-ai-st').textContent=c.status==='alert'?c.event+' · '+c.conf+'%':'Clear — no anomaly';
+  document.getElementById('fs-ai-st').style.color=c.status==='alert'?'var(--red)':'var(--green)';
+  document.getElementById('fs-persons').textContent=c.persons;document.getElementById('fs-dwell').textContent=c.dwell;
+  document.getElementById('fs-wrap').classList.add('open');
+  var fsc=document.getElementById('fs-canvas');
+  if(fsTimer){cancelAnimationFrame(fsTimer);fsTimer=null;}
+  var tick=0;
+  (function fsLoop(){
+    tick++;var r=fsc.parentElement.getBoundingClientRect();
+    if(r.width>0&&r.height>0){if(fsc.width!==Math.floor(r.width)||fsc.height!==Math.floor(r.height)){fsc.width=Math.floor(r.width);fsc.height=Math.floor(r.height);}}
+    drawFeed(fsc,c,tick);
+    var boxes=document.getElementById('fs-ai-boxes');boxes.innerHTML='';
+    if(c.status==='alert'&&fsc.width>0){
+      for(var p=0;p<Math.min(c.persons,4);p++){
+        var bx=(0.22+p*0.14)*fsc.width,by=fsc.height*0.38,bw=fsc.width*0.06,bh=fsc.height*0.18;
+        var box=document.createElement('div');box.className='ai-box';box.style.cssText='left:'+bx+'px;top:'+by+'px;width:'+bw+'px;height:'+bh+'px;';
+        var lbl=document.createElement('span');lbl.className='ai-lbl';lbl.textContent=c.event+' '+c.conf+'%';
+        box.appendChild(lbl);boxes.appendChild(box);
+      }
+    }
+    fsTimer=requestAnimationFrame(fsLoop);
+  })();
+}
+document.getElementById('fs-close').addEventListener('click',function(){
+  document.getElementById('fs-wrap').classList.remove('open');
+  if(fsTimer){cancelAnimationFrame(fsTimer);fsTimer=null;}
+  document.getElementById('fs-ai-boxes').innerHTML='';selectedCam=null;buildSidebar();
+});
+['fs-lock','fs-dispatch','fs-diag','fs-flag'].forEach(function(id){
+  document.getElementById(id).addEventListener('click',function(){
+    var c=cameras[selectedCam||0];
+    toast({'fs-lock':'🔒 Clip locked · Case #PAT-'+Math.floor(Math.random()*9000+1000),'fs-dispatch':'🚓 PCR-04 dispatched · ETA 3.8 min','fs-diag':'🔍 Running diagnostics on '+c.id+'...','fs-flag':'🚩 '+c.id+' flagged · Supervisor notified'}[id]);
+  });
+});
+})();
+</script>
+</body></html>
